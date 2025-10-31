@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blaster</title>
+  <!-- 复用应用样式，确保 class 名一致时风格统一 -->
+  <link rel="stylesheet" href="../css/App.css" />
+  <style>
+    /* 重置所有默认样式并强制禁用滚动条 */
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+    }
+    
+    /* 完全禁用滚动条 */
+    html, body { 
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      width: 100% !important;
+      height: 100% !important;
+      background: #f5f5f5 !important;  /* 设置背景色，避免白色闪烁 */
+    }
+    
+    /* Task 页面网格布局 - 2列3行 + 底部按钮 */
+    .blaster-task-grid {
+      display: grid;
+      grid-template-columns: 420px 420px;  /* 每列420px，匹配实际卡片宽度 */
+      grid-template-rows: auto auto auto auto;
+      column-gap: 40px;  /* 增加列间距，确保不重叠 */
+      row-gap: 24px;     /* 增加行间距 */
+      padding: 30px 40px 35px 40px;
+      width: 960px;      /* 固定宽度：420+40+420+40+40 = 960px */
+      margin: 0 auto;    /* 居中显示 */
+      box-sizing: border-box;
+      overflow: visible !important;
+      background: transparent;  /* 透明背景 */
+    }
+    
+    /* 左列第一个区域：Select Template */
+    .blaster-task-select-template {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    
+    /* 右列第一个区域：Team */
+    .blaster-task-team {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    
+    /* 左列第二个区域：间隔秒数设置 */
+    .blaster-task-interval {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    
+    /* 右列第二个区域：每账号平均消息数 */
+    .blaster-task-average {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    
+    /* 左列第三个区域：空白占位或未来扩展 */
+    .blaster-task-placeholder {
+      grid-column: 1;
+      grid-row: 3;
+    }
+    
+    /* 右列第三个区域：消息发送休息策略 */
+    .blaster-task-rest {
+      grid-column: 2;
+      grid-row: 3;
+    }
+    
+    /* 底部按钮区域 */
+    .blaster-task-actions {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      padding-top: 32px;
+      margin-top: 16px;
+      border-top: 2px solid rgba(0, 0, 0, 0.08);
+    }
+    
+    /* 设置组样式 - 现代化优化版 */
+    .blaster-setting-group {
+      padding: 20px 24px;  /* 减少内边距，控制高度 */
+      background: linear-gradient(135deg, #ffffff 0%, #fafbfc 100%);
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 420px;        /* 固定宽度 */
+      min-height: 150px;   /* 最小高度 150px */
+      box-sizing: border-box;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .blaster-setting-group::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #4CAF50, #2196F3, #9C27B0);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .blaster-setting-group:hover::before {
+      opacity: 1;
+    }
+    .blaster-setting-group:hover {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 3px 6px rgba(0, 0, 0, 0.08);
+      border-color: rgba(76, 175, 80, 0.3);
+      transform: translateY(-3px);
+    }
+    .blaster-setting-group .setting-label {
+      font-size: 14px;  /* 减小字体 */
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 12px;  /* 减少底部间距 */
+      display: flex;
+      align-items: center;
+      gap: 6px;  /* 减少图标间距 */
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    }
+    .blaster-setting-group .setting-label::before {
+      content: '◆';
+      color: #4CAF50;
+      font-size: 12px;
+    }
+    .blaster-setting-group .setting-hint {
+      font-size: 11px;  /* 减小字体 */
+      color: #666;
+      margin-top: 8px;  /* 减少顶部间距 */
+      line-height: 1.4;
+    }
+    .blaster-setting-group .input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;  /* 减少间距 */
+      margin-bottom: 0;
+    }
+    .blaster-setting-group .input-group + .input-group {
+      margin-top: 8px;  /* 减少多行间距 */
+    }
+    .blaster-setting-group .setting-input {
+      min-width: 70px;  /* 减小最小宽度 */
+      padding: 8px 12px;  /* 减小内边距 */
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;  /* 减小圆角 */
+      font-size: 13px;  /* 减小字体 */
+      font-weight: 500;
+      transition: all 0.3s ease;
+      background: white;
+    }
+    .blaster-setting-group .setting-input:hover {
+      border-color: #c0c0c0;
+    }
+    .blaster-setting-group .setting-input:focus {
+      outline: none !important;
+      border-color: #e0e0e0 !important;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+    .blaster-setting-group .setting-select {
+      flex: 1;
+      padding: 8px 12px;  /* 减小内边距 */
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;  /* 减小圆角 */
+      font-size: 13px;  /* 减小字体 */
+      font-weight: 500;
+      background: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .blaster-setting-group .setting-select:hover {
+      border-color: #c0c0c0;
+    }
+    .blaster-setting-group .setting-select:focus {
+      outline: none !important;
+      border-color: #e0e0e0 !important;
+      box-shadow: none !important;
+    }
+    .blaster-setting-group .checkbox-group {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .blaster-setting-group .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+    .blaster-setting-group .checkbox-label:hover {
+      background: rgba(76, 175, 80, 0.08);
+    }
+    .blaster-setting-group .checkbox-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: #4CAF50;
+    }
+    .blaster-setting-group span {
+      font-size: 14px;
+      color: #555;
+    }
+    
+    /* 按钮样式优化 - 现代化设计 */
+    .blaster-task-actions .btn {
+      padding: 15px 40px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 10px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      min-width: 160px;
+      cursor: pointer;
+      border: none;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      position: relative;
+      overflow: hidden;
+    }
+    .blaster-task-actions .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    .blaster-task-actions .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    .blaster-task-actions .btn-primary {
+      background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(76, 175, 80, 0.35);
+    }
+    .blaster-task-actions .btn-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 25px rgba(76, 175, 80, 0.45);
+    }
+    .blaster-task-actions .btn-primary:active {
+      transform: translateY(-1px) scale(0.98);
+    }
+    .blaster-task-actions .btn-warning {
+      background: linear-gradient(135deg, #ff9800 0%, #fb8c00 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(255, 152, 0, 0.35);
+    }
+    .blaster-task-actions .btn-warning:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 25px rgba(255, 152, 0, 0.45);
+    }
+    .blaster-task-actions .btn-warning:active:not(:disabled) {
+      transform: translateY(-1px) scale(0.98);
+    }
+    .blaster-task-actions .btn-warning:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .blaster-task-actions .btn-secondary {
+      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(96, 165, 250, 0.35);
+    }
+    .blaster-task-actions .btn-secondary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 25px rgba(96, 165, 250, 0.45);
+    }
+    .blaster-task-actions .btn-secondary:active {
+      transform: translateY(-1px) scale(0.98);
+    }
+    
+    /* 修复：防止右侧出现白色空白区域 */
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      max-width: 100vw;
+      overflow-x: hidden !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- 直接使用网格布局，删除所有多余容器 -->
+  <div class="blaster-task-grid">
+    <!-- Select Template（左列第一行） -->
+    <div class="blaster-setting-group blaster-task-select-template">
+      <label class="setting-label">Select Template</label>
+      <div class="input-group">
+        <select class="setting-select" id="blaster-template-select">
+          <option value="">-- 不使用模板（使用默认示例） --</option>
+          <option value="0">Template 1 (3000 lines)</option>
+          <option value="1">Template 2 (3000 lines)</option>
+        </select>
+      </div>
+      <div class="setting-hint">将从所选模板中按行顺序分配消息给所有在线账号的配对</div>
+    </div>
+
+    <!-- Team（右列第一行） -->
+    <div class="blaster-setting-group blaster-task-team">
+      <label class="setting-label">Team</label>
+      <div class="checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="blaster-init-chat" checked />
+          Initiate Chat
+        </label>
+      </div>
+    </div>
+
+    <!-- 间隔秒数设置（左列第二行） -->
+    <div class="blaster-setting-group blaster-task-interval">
+      <label class="setting-label">间隔秒数设置</label>
+      <div class="input-group">
+        <label class="switch" style="opacity:1;">
+          <input type="checkbox" id="interval-enabled" checked />
+          <span class="slider round"></span>
+        </label>
+        <span>基础间隔:</span>
+        <input type="number" class="setting-input" id="interval-seconds" min="1" max="300" value="3" style="width:80px" />
+        <span>秒</span>
+      </div>
+      <div class="input-group" style="margin-top: 10px;">
+        <span>随机波动 ±</span>
+        <input type="number" class="setting-input" id="interval-variance" min="0" max="60" value="1" style="width:80px" />
+        <span>秒</span>
+      </div>
+      <div class="setting-hint">基础间隔 + 随机波动，模拟人工操作行为（例如：3±1秒 = 2-4秒随机）</div>
+    </div>
+
+    <!-- 每账号平均消息数（右列第二行） -->
+    <div class="blaster-setting-group blaster-task-average">
+      <label class="setting-label">每账号平均消息数</label>
+      <div class="input-group">
+        <label class="switch" style="opacity:1;">
+          <input type="checkbox" id="avg-enabled" />
+          <span class="slider round"></span>
+        </label>
+        <input type="number" class="setting-input" id="avg-per-account" min="1" value="5" style="width:80px" />
+      </div>
+      <div class="setting-hint">开启后将控制每个账号平均发送条数</div>
+    </div>
+
+    <!-- 工作时间段控制（左列第三行） -->
+    <div class="blaster-setting-group blaster-task-placeholder">
+      <label class="setting-label">工作时间段控制</label>
+      <div class="input-group">
+        <label class="switch" style="opacity:1;">
+          <input type="checkbox" id="time-window-enabled" />
+          <span class="slider round"></span>
+        </label>
+        <span>从</span>
+        <input type="time" class="setting-input" id="time-window-start" value="09:00" style="width:110px; margin: 0 6px;" />
+        <span>到</span>
+        <input type="time" class="setting-input" id="time-window-end" value="18:00" style="width:110px; margin: 0 6px;" />
+      </div>
+      <div class="setting-hint">仅在指定时间段内发送消息，超出时间自动暂停直至下一个时间窗口</div>
+    </div>
+
+    <!-- 消息发送休息策略（右列第三行） -->
+    <div class="blaster-setting-group blaster-task-rest">
+      <label class="setting-label">消息发送休息策略</label>
+      <div class="input-group">
+        <label class="switch" style="opacity:1;">
+          <input type="checkbox" id="rest-enabled" />
+          <span class="slider round"></span>
+        </label>
+        <span>每发送</span>
+        <input type="number" class="setting-input" id="rest-threshold" min="1" max="1000" value="50" style="width:70px; margin: 0 6px;" />
+        <span>条消息</span>
+      </div>
+      <div class="input-group" style="margin-top: 10px;">
+        <span>休息</span>
+        <input type="number" class="setting-input" id="rest-minutes-min" min="1" max="180" value="5" style="width:70px; margin: 0 6px;" />
+        <span>~</span>
+        <input type="number" class="setting-input" id="rest-minutes-max" min="1" max="180" value="10" style="width:70px; margin: 0 6px;" />
+        <span>分钟</span>
+      </div>
+      <div class="setting-hint">防止被检测为机器人，模拟人工休息行为（休息时间随机范围）</div>
+    </div>
+
+    <!-- 底部按钮区域 -->
+    <div class="blaster-task-actions">
+      <button class="btn btn-primary" id="blaster-start-btn">▶️ 开始</button>
+      <button class="btn btn-warning" id="blaster-stop-btn" disabled>⏹️ 停止</button>
+    </div>
+  </div>
+
+  <script>
+    // 本页已无内部分页；暖号控件与按钮交互由独立模块管理
+  </script>
+  <!-- Blaster modular scripts -->
+  <script src="../js/blaster/state.js"></script>
+  <!-- 优先复用父页面的 BlasterState，确保选择器与 Template 页使用同一状态 -->
+  <script>
+    (function(){
+      try {
+        if (window.parent && window.parent.BlasterState) {
+          window.BlasterState = window.parent.BlasterState;
+        }
+      } catch(e) {}
+    })();
+  </script>
+  <script src="../js/phone-validator.js"></script>
+  <script src="../js/blaster/btn-interval.js"></script>
+  <script src="../js/blaster/btn-average.js"></script>
+  <script src="../js/blaster/btn-rest.js"></script>
+  <script src="../js/blaster/btn-template.js"></script>
+  <script src="../js/blaster/btn-start.js"></script>
+  <script src="../js/blaster/main.js"></script>
+  <script>
+    // 初始化手机号验证功能
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'blaster-contact-data') {
+        // 自动存储联系人列表供验证使用
+        if (event.data.contacts && event.data.contacts.length > 0) {
+          window.BlasterContacts = event.data.contacts;
+          console.log(`📋 收到 ${event.data.contacts.length} 个联系人`);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+<!-- 脚本已移动到 </body> 之前，避免 HTML 之外的多余内容 -->

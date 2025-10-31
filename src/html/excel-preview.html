@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel 预览</title>
+  <link rel="stylesheet" href="../css/App.css" />
+  <style>
+    :root {
+      --bg: #111317;
+      --panel: #181b21;
+      --text: #e6e8ea;
+      --muted: #a8afb7;
+      --border: #2a2f37;
+      --accent: #3b82f6;
+      --accent-600: #2563eb;
+      --danger: #ef4444;
+    }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .title { font-size: 16px; font-weight: 700; }
+    .actions { display: flex; gap: 8px; }
+    .btn { padding: 6px 12px; background: #22262d; border: 1px solid var(--border); color: var(--text); border-radius: 6px; cursor: pointer; }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-600)); border-color: transparent; color: #fff; }
+    .btn.ghost { background: transparent; border-color: var(--border); }
+    .toolbar { display: flex; gap: 12px; align-items: center; padding: 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+    .select { padding: 6px 10px; background: #22262d; border: 1px solid var(--border); color: var(--text); border-radius: 6px; }
+    .desc { margin: 10px 0; color: var(--muted); }
+    .table-wrap { border: 1px solid var(--border); border-radius: 8px; overflow: auto; max-height: 65vh; background: var(--panel); }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { position: sticky; top: 0; background: #1d2128; border-bottom: 1px solid var(--border); color: var(--muted); font-weight: 600; padding: 8px; font-size: 12px; }
+    tbody td { border-bottom: 1px solid var(--border); padding: 8px; font-size: 12px; color: var(--text); }
+    tbody tr:nth-child(even) td { background: #15181d; }
+    .empty { padding: 16px; text-align: center; color: var(--muted); }
+    .selected-col { background: rgba(59, 130, 246, 0.08); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">Send Message · Excel 预览</div>
+    <div class="actions">
+      <button id="download-btn" class="btn ghost">Download Sample</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <label>Sheet
+      <select id="sheet-select" class="select"></select>
+    </label>
+    <label>Contact Column
+      <select id="column-select" class="select"></select>
+    </label>
+    <button id="confirm-btn" class="btn primary">确认选择</button>
+  </div>
+
+  <div class="desc">选择 Sheet 和联系人列。表格展示所选 Sheet 的全部列与内容；确认后将所选列作为联系人回填到主窗口。</div>
+
+  <div id="table-container" class="table-wrap">
+    <div class="empty">尚未加载数据，请在主窗口上传 .xlsx 文件。</div>
+  </div>
+
+  <script>
+    let sheets = [];
+    let currentSheetIndex = 0;
+    let currentColumnIndex = 0;
+
+    function safeGetIpc() {
+      try { return require('electron').ipcRenderer; } catch (_) { return null; }
+    }
+
+    function getColumnLabel(sheet, colIndex) {
+      const header = (sheet && sheet.rows && sheet.rows[0] && sheet.rows[0][colIndex]) || '';
+      const idxLabel = `Column ${Number(colIndex) + 1}`;
+      return header ? `${idxLabel} (${String(header)})` : idxLabel;
+    }
+
+    function renderTable() {
+      const container = document.getElementById('table-container');
+      container.innerHTML = '';
+      if (!sheets.length) {
+        const div = document.createElement('div'); div.className = 'empty'; div.textContent = '没有数据'; container.appendChild(div); return;
+      }
+      const sheet = sheets[currentSheetIndex] || { rows: [], colCount: 0 };
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const trh = document.createElement('tr');
+      const thSN = document.createElement('th'); thSN.textContent = 'SN'; trh.appendChild(thSN);
+      const colCount = Number(sheet.colCount || 0);
+      for (let i = 0; i < colCount; i++) {
+        const th = document.createElement('th'); th.textContent = getColumnLabel(sheet, i); trh.appendChild(th);
+      }
+      thead.appendChild(trh); table.appendChild(thead);
+      const tbody = document.createElement('tbody');
+      const rows = Array.isArray(sheet.rows) ? sheet.rows : [];
+      if (!rows.length) {
+        const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = colCount + 1; td.className = 'empty'; td.textContent = '空表'; tr.appendChild(td); tbody.appendChild(tr);
+      } else {
+        rows.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          const tdSN = document.createElement('td'); tdSN.textContent = String(idx + 1); tr.appendChild(tdSN);
+          for (let j = 0; j < colCount; j++) {
+            const td = document.createElement('td');
+            const v = (row && row[j] != null) ? String(row[j]) : '';
+            td.textContent = v;
+            if (j === Number(currentColumnIndex)) td.classList.add('selected-col');
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        });
+      }
+      table.appendChild(tbody);
+      container.appendChild(table);
+    }
+
+    function populateSelectors() {
+      const sheetSel = document.getElementById('sheet-select');
+      sheetSel.innerHTML = '';
+      sheets.forEach((s, i) => { const opt = document.createElement('option'); opt.value = String(i); opt.textContent = s.name || `Sheet ${i + 1}`; sheetSel.appendChild(opt); });
+      sheetSel.value = String(currentSheetIndex);
+      sheetSel.onchange = (e) => { currentSheetIndex = Number(e.target.value) || 0; populateColumnSelector(); renderTable(); };
+      populateColumnSelector();
+    }
+
+    function populateColumnSelector() {
+      const sheet = sheets[currentSheetIndex] || { colCount: 0, rows: [] };
+      const colSel = document.getElementById('column-select'); colSel.innerHTML = '';
+      const count = Number(sheet.colCount || 0);
+      for (let i = 0; i < count; i++) { const opt = document.createElement('option'); opt.value = String(i); opt.textContent = getColumnLabel(sheet, i); colSel.appendChild(opt); }
+      colSel.value = String(currentColumnIndex);
+      colSel.onchange = (e) => { currentColumnIndex = Number(e.target.value) || 0; renderTable(); };
+    }
+
+    function initHandlers() {
+      const ipc = safeGetIpc();
+      document.getElementById('confirm-btn').onclick = () => {
+        if (!ipc) { alert('仅在桌面应用中可用'); return; }
+        ipc.send('blaster-contact-selection', { sheetIndex: currentSheetIndex, columnIndex: currentColumnIndex });
+        window.close();
+      };
+
+      // 下载示例：将当前选择的联系人列导出为桌面 contact（日期）.xlsx
+      const downloadBtn = document.getElementById('download-btn');
+      if (downloadBtn) {
+        downloadBtn.onclick = async () => {
+          try {
+            if (!sheets.length) { alert('尚未加载数据'); return; }
+            const sheet = sheets[currentSheetIndex] || { rows: [], colCount: 0 };
+            const colIndex = Number(currentColumnIndex) || 0;
+            const rows = Array.isArray(sheet.rows) ? sheet.rows : [];
+            const contacts = rows
+              .map(r => (r && r[colIndex] != null ? String(r[colIndex]).trim() : ''))
+              .filter(Boolean);
+            if (!contacts.length) { alert('所选列为空或无有效号码'); return; }
+
+            const ExcelJS = require('exceljs');
+            const path = require('path');
+            const os = require('os');
+
+            const workbook = new ExcelJS.Workbook();
+            const ws = workbook.addWorksheet('Contacts');
+            ws.columns = [{ header: 'Contact', key: 'contact', width: 24 }];
+            contacts.forEach(c => ws.addRow({ contact: c }));
+
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            const fileName = `contact（${dateStr}）.xlsx`;
+            const desktopDir = path.join(os.homedir(), 'Desktop');
+            const filePath = path.join(desktopDir, fileName);
+
+            await workbook.xlsx.writeFile(filePath);
+            alert(`已导出到：${filePath}`);
+          } catch (e) {
+            alert(`导出失败：${e && e.message ? e.message : e}`);
+          }
+        };
+      }
+
+      if (!ipc) return;
+      ipc.on('excel-data', (event, payload) => {
+        try {
+          sheets = Array.isArray(payload && payload.sheets) ? payload.sheets : [];
+          currentSheetIndex = 0; currentColumnIndex = 0;
+          populateSelectors(); renderTable();
+        } catch (e) { console.error('excel-data 处理失败', e); }
+      });
+    }
+
+    initHandlers();
+  </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https: wss: ws:; font-src 'self' data:; media-src 'self' blob: data:;">
+  <title>WhatsApp Warmer - 多账号养号软件</title>
+  <style>
+    /* 基础样式 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+      overflow: hidden;
+    }
+
+    #root {
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- 本地 React/ReactDOM/Babel（替换 CDN，保证离线可用） -->
+  <script src="../js/vendor/react.production.min.js"></script>
+  <script src="../js/vendor/react-dom.production.min.js"></script>
+  <script src="../js/vendor/babel.min.js"></script>
+  
+  <!-- 应用样式 -->
+  <link rel="stylesheet" href="../css/App.css">
+  <!-- Accounts 表格专用美化样式 -->
+  <link rel="stylesheet" href="../css/accounts.css">
+  <!-- 现代化UI样式 (覆盖) -->
+  <link rel="stylesheet" href="../css/ModernUI.css">
+  
+  <!-- 加载配置和服务模块 -->
+  <script src="../js/utils/config.js"></script>
+  <script src="../js/services/api-service.js"></script>
+  
+  <!-- 加载养号逻辑 -->
+  <script src="../js/warmer.js"></script>
+  <!-- 手机号验证功能 -->
+  <script src="../js/phone-validator.js"></script>
+  <!-- Blaster 状态管理（供 React SettingsPanel 使用） -->
+  <script src="../js/blaster/state.js"></script>
+  <!-- Blaster 发送调度（跨账号顺序发送） -->
+  <script src="../js/blaster/blaster.js"></script>
+  <!-- 仿真人输入模块 -->
+  <script src="../js/typingtype.js"></script>
+  
+  <!-- 登录检测模块 -->
+  <script src="../js/accountlogincheck.js"></script>
+  
+  <!-- 加载所有组件 -->
+  <script type="text/babel" src="../js/components/buttons/StartButton.jsx"></script>
+  <script type="text/babel" src="../js/components/buttons/StopButton.jsx"></script>
+  <script type="text/babel" src="../js/components/buttons/UploadButton.jsx"></script>
+  <script type="text/babel" src="../js/components/buttons/ExportButton.jsx"></script>
+  <script type="text/babel" src="../js/components/Dialog.jsx"></script>
+  <script type="text/babel" src="../js/components/AccountList.jsx"></script>
+  <script type="text/babel" src="../js/components/ChatArea.jsx"></script>
+  <script type="text/babel" src="../js/components/SettingsPanel.jsx"></script>
+  <script type="text/babel" src="../js/components/AccountsPanel.jsx"></script>
+  <script type="text/babel" src="../js/components/ContactPanel.jsx"></script>
+  <script type="text/babel" src="../js/components/BlasterPanel.jsx"></script>
+  <script type="text/babel" src="../js/components/ModuleBar.jsx"></script>
+  <script type="text/babel" src="../js/App.jsx"></script>
+  
+  <!-- 应用入口（最后加载） -->
+  <script type="text/babel" src="../js/renderer.jsx"></script></body>
+</html>
+

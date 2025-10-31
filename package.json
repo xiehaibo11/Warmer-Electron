@@ -1,0 +1,39 @@
+{
+  "name": "whatsapp-warmer",
+  "version": "1.0.0",
+  "description": "WhatsApp 多账号养号软件 - Electron + React",
+  "main": "main.js",
+  "scripts": {
+    "start": "chcp 65001 >nul 2>&1 & electron .",
+    "start:unix": "electron .",
+    "build": "electron-builder"
+  },
+  "keywords": [
+    "whatsapp",
+    "electron",
+    "react",
+    "warmer"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "electron-store": "^8.1.0",
+    "exceljs": "^4.3.0"
+  },
+  "devDependencies": {
+    "electron": "^27.0.0",
+    "electron-builder": "^24.6.4",
+    "socks-proxy-agent": "^8.0.5"
+  },
+  "build": {
+    "appId": "com.whatsapp.warmer",
+    "productName": "Whastapp Warmer",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "logopic-256.ico"
+    }
+  }
+}

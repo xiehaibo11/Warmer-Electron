@@ -1,0 +1,102 @@
+/* Accounts 表格美化与交互增强 */
+
+/* 条纹背景与悬停效果（不影响通用表格样式） */
+.stats-table.accounts-table {
+  --row-hover-bg: linear-gradient(180deg, rgba(246, 248, 252, 0.85), rgba(239, 243, 250, 0.8));
+  --stripe-odd-bg: rgba(248, 250, 252, 0.55);
+  --stripe-even-bg: rgba(247, 250, 255, 0.45);
+}
+.stats-table.accounts-table tbody tr:nth-child(odd) {
+  background: var(--stripe-odd-bg);
+}
+.stats-table.accounts-table tbody tr:nth-child(even) {
+  background: var(--stripe-even-bg);
+}
+.stats-table.accounts-table tbody tr:hover {
+  background: var(--row-hover-bg);
+}
+
+/* 表头与单元格细节优化 */
+.stats-table.accounts-table thead th {
+  font-size: 12px;
+  letter-spacing: 0.2px;
+}
+.stats-table.accounts-table tbody td {
+  font-size: 12px;
+}
+
+/* 索引列与 WebView 列可读性增强 */
+.stats-table.accounts-table td.col-index {
+  color: #64748b; /* slate-500 */
+  font-weight: 700;
+}
+.stats-table.accounts-table td.col-webview {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  color: #334155; /* slate-700 */
+  letter-spacing: 0.2px;
+}
+
+/* 状态徽章：带彩色圆点与阴影，不改动文本结构 */
+.stats-table.accounts-table td.col-status {
+  position: relative;
+  padding-left: 24px; /* 为状态圆点预留空间 */
+}
+.stats-table.accounts-table td.col-status::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.stats-table.accounts-table td.col-status.status-online::before {
+  background: #16a34a; /* green-600 */
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+}
+.stats-table.accounts-table td.col-status.status-offline::before {
+  background: #dc2626; /* red-600 */
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+}
+.stats-table.accounts-table td.col-status.status-busy::before {
+  background: #f59e0b; /* amber-500 */
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+}
+
+/* 可编辑手机号单元格的视觉反馈 */
+.stats-table.accounts-table td.col-phone.editable {
+  background: rgba(255, 255, 255, 0.9);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.stats-table.accounts-table td.col-phone.editable:hover {
+  box-shadow: inset 0 0 0 2px rgba(148, 163, 184, 0.25); /* slate-400 */
+}
+.stats-table.accounts-table td.col-phone.editable::after {
+  font-weight: 700; /* 加粗 ✎ 提示 */
+}
+
+/* 滚动条美化，仅作用于表格容器 */
+.stats-table-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.stats-table-container::-webkit-scrollbar-thumb {
+  background: #cbd5e1; /* slate-300 */
+  border-radius: 8px;
+}
+.stats-table-container:hover::-webkit-scrollbar-thumb {
+  background: #94a3b8; /* slate-400 */
+}
+
+/* 响应式优化：小屏隐藏 WebView 列，放大手机号列 */
+@media (max-width: 720px) {
+  .stats-table.accounts-table th.col-webview,
+  .stats-table.accounts-table td.col-webview {
+    display: none;
+  }
+  .stats-table.accounts-table th.col-phone,
+  .stats-table.accounts-table td.col-phone {
+    width: auto;
+  }
+}
