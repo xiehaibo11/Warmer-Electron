@@ -64,7 +64,7 @@
     stopBtn.disabled = false;
     startBtn.textContent = '⏳ 运行中…';
     
-    console.log('🚀 发送群发配置到主进程:', payload);
+    console.log(' 发送群发配置到主进程:', payload);
     
     try {
       // 使用 IPC 发送到主进程
@@ -73,7 +73,7 @@
         const result = await ipcRenderer.invoke('blaster-start', payload);
         
         if (result.success) {
-          console.log('✅ 群发任务启动成功');
+          console.log(' 群发任务启动成功');
           // 显示状态监控
           showBlasterStatus();
         } else {
@@ -105,7 +105,7 @@
     
     if (!startBtn || !stopBtn) return;
     
-    console.log('⏹️ 停止群发任务');
+    console.log('⏹ 停止群发任务');
     
     try {
       if (window.require) {

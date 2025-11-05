@@ -3,11 +3,31 @@ node_modules/
 
 # 构建输出
 dist/
+release/
+build/
+out/
 
-# 用户数据
+# 缓存文件
+.cache/
+*.cache
+.temp/
+tmp/
+
+# 用户数据和会话
 data/
 user-data/
+userData/
 reports/
+accounts/
+Partitions/
+Session Storage/
+Local Storage/
+IndexedDB/
+Cache/
+GPUCache/
+
+# Electron 用户数据
+*.asar.unpacked
 
 # 日志
 *.log
@@ -23,8 +43,20 @@ Thumbs.db
 *.swp
 *.swo
 
-# Electron
+# Electron 特定文件
 *.asar
+
+# 环境变量和配置
+.env.local
+.env.development
+.env.production.local
+settings.json
+.first_run_done
+
+# 测试和临时文件
+test-*.js
+*.test.js
+coverage/
 
 # Documentation files
 *.md

@@ -31,8 +31,8 @@ html, body {
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
   font-size: 14px;
-  color: #333;
-  background: #f5f5f5;
+  color: var(--app-text);
+  background: var(--app-bg);
 }
 
 button {
@@ -89,7 +89,7 @@ a:active {
   /* 背景色 */
   --bg: #f0f2f5;
   --bg-secondary: #e9edef;
-  --surface: #ffffff;
+  --surface: var(--app-surface);
   --surface-hover: #f5f6f6;
   --surface-2: #f8f9fa;
   
@@ -100,8 +100,8 @@ a:active {
   --muted: #8696a0;
   
   /* 边框色 */
-  --border: #e9edef;
-  --border-light: #f0f2f5;
+  --border: var(--app-border);
+  --border-light: var(--app-border-light);
   
   /* WhatsApp 品牌色 */
   --accent: #25D366;
@@ -150,27 +150,27 @@ a:active {
   justify-content: center;
   gap: 6px;
   padding: 10px 20px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--app-radius-sm);
   border: none;
-  background: var(--surface);
-  color: var(--text);
+  background: var(--app-surface);
+  color: var(--app-text);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
   cursor: pointer;
-  transition: all var(--transition-fast);
-  box-shadow: var(--shadow-sm);
+  transition: all var(--app-transition-fast);
+  box-shadow: var(--app-shadow-sm);
 }
 
 .btn:hover {
-  background: var(--surface-hover);
-  box-shadow: var(--shadow);
+  background: var(--app-surface-hover);
+  box-shadow: var(--app-shadow);
   transform: translateY(-1px);
 }
 
 .btn:active {
   transform: translateY(0);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--app-shadow-sm);
 }
 
 .btn:disabled {
@@ -181,39 +181,51 @@ a:active {
 
 /* 主要按钮 */
 .btn-primary {
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+  background: linear-gradient(135deg, var(--app-accent) 0%, var(--app-accent-hover) 100%);
   color: white;
   box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
 }
 
+body[data-theme='dark'] .btn-primary {
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
+}
+
 .btn-primary:hover {
-  background: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent-active) 100%);
+  background: linear-gradient(135deg, var(--app-accent-hover) 0%, var(--app-accent-active) 100%);
   box-shadow: 0 6px 16px rgba(37, 211, 102, 0.35);
   transform: translateY(-2px);
 }
 
+body[data-theme='dark'] .btn-primary:hover {
+  box-shadow: 0 6px 16px rgba(37, 211, 102, 0.5);
+}
+
 /* 次要按钮 */
 .btn-secondary {
-  background: var(--surface);
-  color: var(--text-secondary);
-  border: 1px solid var(--border);
+  background: var(--app-surface);
+  color: var(--app-text-secondary);
+  border: 1px solid var(--app-border);
 }
 
 .btn-secondary:hover {
-  background: var(--surface-hover);
-  border-color: #ddd;
-  color: #666;
+  background: var(--app-surface-hover);
+  border-color: var(--app-border);
+  color: var(--app-text);
 }
 
 /* 危险按钮 */
 .btn-danger {
-  background: var(--danger);
+  background: var(--app-danger);
   color: white;
 }
 
 .btn-danger:hover {
-  background: var(--danger-hover);
+  background: var(--app-danger-hover);
   box-shadow: 0 4px 12px rgba(234, 67, 53, 0.25);
+}
+
+body[data-theme='dark'] .btn-danger:hover {
+  box-shadow: 0 4px 12px rgba(234, 67, 53, 0.4);
 }
 
 /* ========== 主容器布局 ========== */
@@ -221,7 +233,7 @@ a:active {
   display: flex;
   width: 100vw;
   height: 100vh;
-  background: #f0f2f5;
+  background: var(--app-bg);
   overflow: hidden;
   margin: 0;
   padding: 0;
@@ -233,7 +245,7 @@ a:active {
   flex: 1;
   display: flex;
   min-width: 0;
-  background: var(--surface);
+  background: var(--app-surface);
 }
 
 /* 关键区域过渡动画 */
@@ -247,12 +259,13 @@ a:active {
   /* 设置宽度为60px */
   flex: 0 0 60px;
   width: 60px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
-  border-right: 1px solid var(--border);
+  background: var(--app-surface);
+  border-right: 1px solid var(--app-border);
   display: flex;
   flex-direction: column;
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
   z-index: 10;
+  position: relative;
 }
 
 .account-list-header {
@@ -262,12 +275,12 @@ a:active {
 .account-list-header h2 {
   font-size: 18px;
   font-weight: 600;
-  color: #111;
+  color: var(--app-text);
 }
 
 .account-count {
   font-size: 14px;
-  color: #666;
+  color: var(--app-text-secondary);
   background: #f0f0f0;
   padding: 4px 10px;
   border-radius: 12px;
@@ -280,8 +293,8 @@ a:active {
   justify-content: center;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid var(--border);
-  background: white;
+  border-bottom: 1px solid var(--app-border);
+  background: transparent;
 }
 
 .account-actions button {
@@ -565,7 +578,7 @@ a:active {
   align-items: center;
   justify-content: flex-start;
   background: #f0f2f5;
-  border-bottom: 1px solid #d1d7db;
+  border-bottom: 1px solid var(--app-border);
   flex-shrink: 0;
   overflow-x: auto;
   overflow-y: hidden;
@@ -611,7 +624,7 @@ a:active {
   color: #00a884;
   font-weight: 500;
   border-bottom-color: #00a884;
-  background: #ffffff;
+  background: var(--app-surface);
 }
 
 .chat-tab.active::after {
@@ -629,12 +642,13 @@ a:active {
   flex: 1;
   position: relative;
   overflow: hidden;
+  z-index: 1;
 }
 
 .chat-area-header {
   height: 60px;
   background: #ededed;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--app-border);
   display: none; /* 隐藏聊天区域头部 */
   align-items: center;
   padding: 0 20px;
@@ -648,13 +662,13 @@ a:active {
 
 .account-label {
   font-size: 13px;
-  color: #666;
+  color: var(--app-text-secondary);
 }
 
 .current-account-info .account-name {
   font-size: 16px;
   font-weight: 600;
-  color: #111;
+  color: var(--app-text);
 }
 
 .whatsapp-webview {
@@ -662,6 +676,7 @@ a:active {
   width: 100%;
   height: 100%;
   border: none;
+  z-index: 1;
 }
 
 .chat-area-placeholder {
@@ -721,8 +736,8 @@ a:active {
   flex: 4;
   /* 移除固定宽度以启用比例布局 */
   /* width: 300px; */
-  background: var(--surface);
-  border-left: 1px solid #e0e0e0;
+  background: var(--app-surface);
+  border-left: 1px solid var(--app-border);
   display: flex;
   flex-direction: column;
 }
@@ -730,7 +745,7 @@ a:active {
 .settings-panel-header {
   padding: 6px 20px;
   border-bottom: none;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-600) 100%);
+  background: linear-gradient(135deg, var(--app-accent) 0%, #20bd5f 100%);
   color: #fff;
   display: flex;
   align-items: center;
@@ -763,8 +778,8 @@ a:active {
   display: flex;
   gap: 0;
   padding: 0 32px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--app-surface);
+  border-bottom: 1px solid var(--app-border);
   box-shadow: none;
 }
 
@@ -777,19 +792,19 @@ a:active {
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--app-text-secondary);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .tab-button:hover {
-  color: var(--text);
+  color: var(--app-text);
   background: rgba(37, 211, 102, 0.05);
 }
 
 .tab-button.active {
-  color: var(--accent);
+  color: var(--app-accent);
   font-weight: 600;
-  border-bottom-color: var(--accent);
+  border-bottom-color: var(--app-accent);
 }
 
 .tab-button.active::before {
@@ -799,7 +814,7 @@ a:active {
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--accent);
+  background: var(--app-accent);
 }
 
 .settings-content {
@@ -821,15 +836,17 @@ a:active {
   height: 100%;
 }
 
-/* Task 页面网格布局 - 无滚动条，固定高度 */
+/* ✅ Task 页面网格布局 - 支持内容自适应高度和滚动 */
 .settings-content.task-grid-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto auto;
   gap: 20px;
-  padding: 16px;
-  overflow: hidden; /* 去除滚动条 */
-  height: 100%;
+  padding: 16px 16px 24px 16px;
+  overflow-y: auto; /* ✅ 允许垂直滚动 */
+  overflow-x: hidden;
+  min-height: 100%;
+  height: auto; /* ✅ 自适应内容高度 */
   width: 100%;
   box-sizing: border-box;
   max-width: none;
@@ -857,18 +874,19 @@ a:active {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  /* ✅ 已移除：取消顶部边框线 */
+  /* border-top: 1px solid var(--border); */
 }
 
 /* 紧凑型设置组 */
 .setting-group.compact {
   margin-bottom: 0 !important;
   padding: 16px !important;
-  background: var(--surface) !important;
-  border-radius: var(--radius-md) !important;
-  box-shadow: var(--shadow-sm) !important;
-  transition: all var(--transition-fast) !important;
+  background: var(--app-surface) !important;
+  border-radius: var(--app-radius-md) !important;
+  box-shadow: var(--app-shadow-sm) !important;
+  transition: all var(--app-transition-fast) !important;
   width: 100% !important;
   max-width: none !important;
   min-height: 150px !important;
@@ -876,19 +894,19 @@ a:active {
 }
 
 .setting-group.compact:hover {
-  box-shadow: var(--shadow) !important;
+  box-shadow: var(--app-shadow) !important;
 }
 
 .setting-group.compact .setting-label {
   font-size: 12px !important;
   font-weight: 600 !important;
-  color: var(--text) !important;
+  color: var(--app-text) !important;
   margin-bottom: 8px !important;
 }
 
 .setting-group.compact .setting-hint {
   font-size: 11px !important;
-  color: var(--text-secondary) !important;
+  color: var(--app-text-secondary) !important;
   margin-top: 6px !important;
   line-height: 1.4;
 }
@@ -901,7 +919,7 @@ a:active {
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: #333;
+  color: var(--app-text);
   margin-bottom: 8px;
 }
 
@@ -914,22 +932,22 @@ a:active {
 .setting-select {
   width: 100%;
   padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
   font-size: 14px;
-  background: white;
-  color: #333;
+  background: var(--app-surface);
+  color: var(--app-text);
   transition: border-color .15s ease, box-shadow .15s ease;
 }
 
 .setting-select:focus {
-  border-color: #ddd;
+  border-color: var(--app-accent);
   box-shadow: none;
 }
 
 .setting-hint {
   font-size: 12px;
-  color: #999;
+  color: var(--app-text-light);
   margin-top: 6px;
 }
 
@@ -944,7 +962,7 @@ a:active {
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #555;
+  color: var(--app-text);
   cursor: pointer;
 }
 
@@ -957,10 +975,10 @@ a:active {
 .setting-label-collapsible {
   font-size: 13px;
   font-weight: 600;
-  color: #333;
+  color: var(--app-text);
   margin-bottom: 15px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--app-border-light);
 }
 
 .setting-row {
@@ -970,7 +988,7 @@ a:active {
 .setting-row label {
   display: block;
   font-size: 12px;
-  color: #666;
+  color: var(--app-text-secondary);
   margin-bottom: 6px;
 }
 
@@ -985,32 +1003,33 @@ a:active {
   flex: 1;
   min-width: 60px;
   padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
   font-size: 13px;
-  background: #fff;
+  background: var(--app-surface);
+  color: var(--app-text);
   transition: border-color .15s ease, box-shadow .15s ease;
 }
 
 .setting-input:focus {
-  border-color: #ddd;
+  border-color: var(--app-accent);
   box-shadow: none;
 }
 
 .input-group span {
   font-size: 13px;
-  color: #666;
+  color: var(--app-text-secondary);
 }
 
 .quota-info {
   width: 100%;
   font-size: 11px;
-  color: #999;
+  color: var(--app-text-light);
   margin-top: 4px;
 }
 
 .info-icon {
-  color: #25D366;
+  color: var(--app-accent);
   font-size: 10px;
   cursor: help;
 }
@@ -1032,7 +1051,7 @@ a:active {
   position: absolute;
   cursor: pointer;
   top: 0; left: 0; right: 0; bottom: 0;
-  background-color: #e8e8e8;
+  background-color: var(--app-border);
   transition: 0.2s;
   border-radius: 22px;
 }
@@ -1043,7 +1062,7 @@ a:active {
   width: 18px;
   left: 2px;
   bottom: 2px;
-  background-color: white;
+  background-color: var(--app-surface);
   transition: 0.2s;
   border-radius: 50%;
   box-shadow: 0 2px 6px rgba(0,0,0,0.12);
@@ -1051,16 +1070,16 @@ a:active {
 .switch input:checked + .slider { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-600) 100%); }
 .switch input:checked + .slider:before { transform: translateX(22px); }
 .slider.round { border-radius: 22px; }
-.switch-hint { font-size: 12px; color: #999; }
+.switch-hint { font-size: 12px; color: var(--app-text-light); }
 
 .btn-start {
   width: 100%;
   padding: 16px 24px;
-  background: linear-gradient(135deg, #25D366 0%, #1fbd59 100%);
-  color: white;
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #2d2d2d 100%);
+  color: #D4AF37;
   font-size: 18px;
   font-weight: 700;
-  border: none;
+  border: 2px solid #D4AF37;
   border-radius: 12px;
   cursor: pointer;
   position: relative;
@@ -1069,7 +1088,7 @@ a:active {
   margin-top: 24px;
   text-transform: uppercase;
   letter-spacing: 1px;
-  box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3), inset 0 1px 0 rgba(212, 175, 55, 0.2);
 }
 
 .btn-start::before {
@@ -1088,36 +1107,42 @@ a:active {
 }
 
 .btn-start:hover {
-  background: linear-gradient(135deg, #1fbd59 0%, #17a34a 100%);
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #3a3a3a 100%);
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(37, 211, 102, 0.4);
+  box-shadow: 0 8px 25px rgba(212, 175, 55, 0.5), inset 0 1px 0 rgba(212, 175, 55, 0.3);
+  color: #FFD700;
+  border-color: #FFD700;
 }
 
 .btn-start:active {
   transform: translateY(0);
-  box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3), inset 0 1px 0 rgba(212, 175, 55, 0.2);
 }
 
 .btn-start.running {
-  background: linear-gradient(135deg, #ff4444 0%, #dd3333 100%);
-  box-shadow: 0 4px 15px rgba(255, 68, 68, 0.3);
+  background: linear-gradient(135deg, #2d0a0a 0%, #3d1a1a 50%, #4d2a2a 100%);
+  color: #ff6b6b;
+  border-color: #ff6b6b;
+  box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3), inset 0 1px 0 rgba(255, 107, 107, 0.2);
   animation: pulse-red 2s infinite;
 }
 
 .btn-start.running:hover {
-  background: linear-gradient(135deg, #dd3333 0%, #cc2222 100%);
-  box-shadow: 0 8px 25px rgba(255, 68, 68, 0.4);
+  background: linear-gradient(135deg, #3d1a1a 0%, #4d2a2a 50%, #5d3a3a 100%);
+  color: #ff8787;
+  border-color: #ff8787;
+  box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4), inset 0 1px 0 rgba(255, 107, 107, 0.3);
 }
 
 @keyframes pulse-red {
   0% {
-    box-shadow: 0 4px 15px rgba(255, 68, 68, 0.3);
+    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3), inset 0 1px 0 rgba(255, 107, 107, 0.2);
   }
   50% {
-    box-shadow: 0 4px 20px rgba(255, 68, 68, 0.5);
+    box-shadow: 0 4px 20px rgba(255, 107, 107, 0.5), inset 0 1px 0 rgba(255, 107, 107, 0.3);
   }
   100% {
-    box-shadow: 0 4px 15px rgba(255, 68, 68, 0.3);
+    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3), inset 0 1px 0 rgba(255, 107, 107, 0.2);
   }
 }
 
@@ -1162,7 +1187,7 @@ a:active {
 .stats-table-container {
   max-height: 400px;
   overflow-y: auto;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--app-border);
   border-radius: 8px;
   margin-bottom: 15px;
 }
@@ -1174,7 +1199,7 @@ a:active {
 }
 
 .stats-table thead {
-  background: #f9f9f9;
+  background: var(--app-surface-2);
   position: sticky;
   top: 0;
 }
@@ -1183,24 +1208,24 @@ a:active {
   padding: 10px 8px;
   text-align: left;
   font-weight: 600;
-  color: #555;
-  border-bottom: 1px solid #e0e0e0;
+  color: var(--app-text);
+  border-bottom: 1px solid var(--app-border);
 }
 
 .stats-table td {
   padding: 10px 8px;
-  border-bottom: 1px solid #f0f0f0;
-  color: #333;
+  border-bottom: 1px solid var(--app-border-light);
+  color: var(--app-text);
 }
 
 .stats-table tbody tr:hover {
-  background: #f9f9f9;
+  background: var(--app-surface-2);
 }
 
 .empty-stats {
   text-align: center;
   padding: 40px !important;
-  color: #999;
+  color: var(--app-text-light);
 }
 
 /* ---- SettingsPanel 账号页美化 ---- */
@@ -1255,7 +1280,7 @@ a:active {
 .btn.primary:active { transform: translateY(0); }
 
 .table-section .stats-table-container {
-  border: 1px solid #e8e8e8;
+  border: 1px solid var(--app-border);
 }
 
 /* 高级立体感表格样式增强 */
@@ -1337,7 +1362,7 @@ a:active {
   color: #16a34a;
 }
 .stats-table.accounts-table td.col-status.status-offline { 
-  color: #999;
+  color: var(--app-text-light);
 }
 .stats-table.accounts-table td.col-status.status-loading { 
   color: #f59e0b;
@@ -1356,7 +1381,7 @@ a:active {
   justify-content: space-between;
   align-items: center;
   padding: 12px;
-  background: #f9f9f9;
+  background: var(--app-surface-2);
   border-radius: 6px;
   margin-bottom: 15px;
   font-size: 12px;
@@ -1364,7 +1389,7 @@ a:active {
 
 .quota-value {
   font-weight: 600;
-  color: #25D366;
+  color: var(--app-accent);
 }
 
 .btn-export {
@@ -1390,7 +1415,7 @@ a:active {
 
 .start-hint a {
   font-size: 12px;
-  color: #25D366;
+  color: var(--app-accent);
   text-decoration: none;
 }
 
@@ -1402,7 +1427,7 @@ a:active {
 .module-bar-container {
   width: 80px;
   height: 100vh;
-  background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+  background: var(--app-bg);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1464,7 +1489,7 @@ a:active {
 
 .module-label {
   font-size: 10px;
-  color: #666;
+  color: var(--app-text-secondary);
   text-align: center;
   line-height: 1.2;
   max-width: 60px;
@@ -1489,7 +1514,7 @@ a:active {
 
 .version-info {
   font-size: 10px;
-  color: #888;
+  color: var(--app-text-light);
   text-align: center;
 }
 
@@ -1518,7 +1543,7 @@ a:active {
 }
 
 .dialog-box {
-  background: white;
+  background: var(--app-surface);
   border-radius: 12px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
   min-width: 400px;
@@ -1539,13 +1564,13 @@ a:active {
 
 .dialog-header {
   padding: 20px 24px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .dialog-header h3 {
   font-size: 18px;
   font-weight: 600;
-  color: #111;
+  color: var(--app-text);
   margin: 0;
 }
 
@@ -1556,28 +1581,28 @@ a:active {
 .dialog-input {
   width: 100%;
   padding: 12px 16px;
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--app-border);
   border-radius: 8px;
   font-size: 14px;
   transition: all 0.2s;
 }
 
 .dialog-input:focus {
-  border-color: #25D366;
+  border-color: var(--app-accent);
   outline: none;
   box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.1);
 }
 
 .dialog-message {
   font-size: 14px;
-  color: #555;
+  color: var(--app-text);
   line-height: 1.6;
   margin: 0;
 }
 
 .dialog-footer {
   padding: 16px 24px;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--app-border);
   display: flex;
   justify-content: flex-end;
   gap: 12px;
@@ -1595,7 +1620,7 @@ a:active {
 
 .dialog-btn-cancel {
   background: #f0f0f0;
-  color: #666;
+  color: var(--app-text-secondary);
 }
 
 .dialog-btn-cancel:hover {
@@ -1643,7 +1668,7 @@ a:active {
   cursor: pointer;
 }
 .template-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-.template-card.selected { border-color: #2196F3; box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.15), var(--shadow-md); background: linear-gradient(180deg, #ffffff, #f0f8ff); }
+.template-card.selected { border-color: var(--app-primary); box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.15), var(--app-shadow-md); background: var(--app-surface-hover); }
 
 .selected-icon {
   position: absolute;
@@ -1840,7 +1865,7 @@ a:active {
 }
 
 .stats-table thead {
-  background: #f9f9f9;
+  background: var(--app-surface-2);
   position: sticky;
   top: 0;
 }
@@ -1849,30 +1874,30 @@ a:active {
   padding: 10px 8px;
   text-align: left;
   font-weight: 600;
-  color: #555;
-  border-bottom: 1px solid #e0e0e0;
+  color: var(--app-text);
+  border-bottom: 1px solid var(--app-border);
 }
 
 .stats-table td {
   padding: 10px 8px;
-  border-bottom: 1px solid #f0f0f0;
-  color: #333;
+  border-bottom: 1px solid var(--app-border-light);
+  color: var(--app-text);
 }
 
 .stats-table tbody tr:hover {
-  background: #f9f9f9;
+  background: var(--app-surface-2);
 }
 
 .empty-stats {
   text-align: center;
   padding: 40px !important;
-  color: #999;
+  color: var(--app-text-light);
 }
 
 /* ---- SettingsPanel 账号页美化 ---- */
 .section-card {
-  background: #fff;
-  border: 1px solid #e6e6e6;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 12px;
   padding: 14px 16px;
   margin-bottom: 16px;
@@ -1890,12 +1915,12 @@ a:active {
 .section-title {
   font-size: 16px;
   font-weight: 600;
-  color: #333;
+  color: var(--app-text);
 }
 
 .section-desc {
   font-size: 12px;
-  color: #888;
+  color: var(--app-text-light);
 }
 
 .section-actions {
@@ -1917,7 +1942,7 @@ a:active {
 .btn.primary:active { transform: translateY(0); }
 
 .table-section .stats-table-container {
-  border: 1px solid #e8e8e8;
+  border: 1px solid var(--app-border);
 }
 
 /* 高级立体感表格样式增强 */
@@ -1999,7 +2024,7 @@ a:active {
   color: #16a34a;
 }
 .stats-table.accounts-table td.col-status.status-offline { 
-  color: #999;
+  color: var(--app-text-light);
 }
 .stats-table.accounts-table td.col-status.status-loading { 
   color: #f59e0b;
@@ -2018,7 +2043,7 @@ a:active {
   justify-content: space-between;
   align-items: center;
   padding: 12px;
-  background: #f9f9f9;
+  background: var(--app-surface-2);
   border-radius: 6px;
   margin-bottom: 15px;
   font-size: 12px;
@@ -2026,7 +2051,7 @@ a:active {
 
 .quota-value {
   font-weight: 600;
-  color: #25D366;
+  color: var(--app-accent);
 }
 
 .btn-export {
@@ -2052,7 +2077,7 @@ a:active {
 
 .start-hint a {
   font-size: 12px;
-  color: #25D366;
+  color: var(--app-accent);
   text-decoration: none;
 }
 
@@ -2064,7 +2089,7 @@ a:active {
 .module-bar-container {
   width: 80px;
   height: 100vh;
-  background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+  background: var(--app-bg);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2126,7 +2151,7 @@ a:active {
 
 .module-label {
   font-size: 10px;
-  color: #666;
+  color: var(--app-text-secondary);
   text-align: center;
   line-height: 1.2;
   max-width: 60px;
@@ -2151,7 +2176,7 @@ a:active {
 
 .version-info {
   font-size: 10px;
-  color: #888;
+  color: var(--app-text-light);
   text-align: center;
 }
 
@@ -2180,7 +2205,7 @@ a:active {
 }
 
 .dialog-box {
-  background: white;
+  background: var(--app-surface);
   border-radius: 12px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
   min-width: 400px;
@@ -2201,13 +2226,13 @@ a:active {
 
 .dialog-header {
   padding: 20px 24px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .dialog-header h3 {
   font-size: 18px;
   font-weight: 600;
-  color: #111;
+  color: var(--app-text);
   margin: 0;
 }
 
@@ -2218,28 +2243,28 @@ a:active {
 .dialog-input {
   width: 100%;
   padding: 12px 16px;
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--app-border);
   border-radius: 8px;
   font-size: 14px;
   transition: all 0.2s;
 }
 
 .dialog-input:focus {
-  border-color: #25D366;
+  border-color: var(--app-accent);
   outline: none;
   box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.1);
 }
 
 .dialog-message {
   font-size: 14px;
-  color: #555;
+  color: var(--app-text);
   line-height: 1.6;
   margin: 0;
 }
 
 .dialog-footer {
   padding: 16px 24px;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--app-border);
   display: flex;
   justify-content: flex-end;
   gap: 12px;
@@ -2257,7 +2282,7 @@ a:active {
 
 .dialog-btn-cancel {
   background: #f0f0f0;
-  color: #666;
+  color: var(--app-text-secondary);
 }
 
 .dialog-btn-cancel:hover {
@@ -2397,7 +2422,7 @@ a:active {
   gap: 8px;
 }
 .input-group span {
-  color: #666;
+  color: var(--app-text-secondary);
   font-size: 16px;
 }
 
@@ -2460,7 +2485,7 @@ input[type="number"]:hover,
 input[type="password"]:hover,
 select:hover,
 textarea:hover {
-  border-color: #ddd;
+  border-color: var(--app-border);
   background: var(--surface-hover);
 }
 
@@ -2470,7 +2495,7 @@ input[type="number"]:focus,
 input[type="password"]:focus,
 select:focus,
 textarea:focus {
-  border-color: #ddd;
+  border-color: var(--app-border);
   box-shadow: none;
   background: var(--surface);
 }
@@ -2543,24 +2568,24 @@ textarea:focus {
 .setting-select,
 select {
   padding: 10px 14px !important;
-  border: 2px solid var(--border) !important;
-  border-radius: var(--radius-sm) !important;
-  background: var(--surface) !important;
-  color: var(--text) !important;
+  border: 2px solid var(--app-border) !important;
+  border-radius: var(--app-radius-sm) !important;
+  background: var(--app-surface) !important;
+  color: var(--app-text) !important;
   font-size: 14px !important;
-  transition: all var(--transition-fast) !important;
+  transition: all var(--app-transition-fast) !important;
   cursor: pointer !important;
 }
 
 .setting-select:hover,
 select:hover {
-  border-color: #ddd !important;
-  background: var(--surface-hover) !important;
+  border-color: var(--app-border) !important;
+  background: var(--app-surface-hover) !important;
 }
 
 .setting-select:focus,
 select:focus {
-  border-color: #ddd !important;
+  border-color: var(--app-accent) !important;
   box-shadow: none !important;
 }
 
@@ -2737,8 +2762,9 @@ select:focus {
   color: var(--danger) !important;
 }
 
+/* ✅ 已移除：取消开始按钮的绿色背景，使用黑金配色 */
 /* 优化开始按钮 */
-.btn-start {
+/* .btn-start {
   width: 100% !important;
   padding: 16px !important;
   font-size: 16px !important;
@@ -2749,13 +2775,14 @@ select:focus {
   border-radius: var(--radius-md) !important;
   box-shadow: 0 6px 20px rgba(37, 211, 102, 0.3) !important;
   transition: all var(--transition-base) !important;
-}
+} */
 
-.btn-start:hover {
+/* ✅ 已移除：取消开始按钮的绿色 hover 效果 */
+/* .btn-start:hover {
   background: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent-active) 100%) !important;
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(37, 211, 102, 0.4) !important;
-}
+} */
 
 .btn-start:active {
   transform: translateY(0);
@@ -2831,9 +2858,9 @@ select:focus {
   left: 60px;  /* 左侧账号列表宽度 */
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0);
-  z-index: 998;
-  pointer-events: none;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9998;
+  pointer-events: auto;
 }
 
 /* 设置面板浮层容器 */
@@ -2933,7 +2960,7 @@ select:focus {
 }
 
 .dialog-content {
-  background: white;
+  background: var(--app-surface);
   border-radius: 12px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   width: 480px;
@@ -2957,7 +2984,7 @@ select:focus {
 
 .dialog-header {
   padding: 20px 24px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--app-border-light);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2967,14 +2994,14 @@ select:focus {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--app-text);
 }
 
 .dialog-close {
   background: none;
   border: none;
   font-size: 24px;
-  color: #6b7280;
+  color: var(--app-text-secondary);
   cursor: pointer;
   padding: 0;
   width: 32px;
@@ -2988,7 +3015,7 @@ select:focus {
 
 .dialog-close:hover {
   background: #f3f4f6;
-  color: #1f2937;
+  color: var(--app-text);
 }
 
 .dialog-body {
@@ -2999,7 +3026,7 @@ select:focus {
 
 .dialog-footer {
   padding: 16px 24px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--app-border-light);
   display: flex;
   gap: 12px;
   justify-content: flex-end;
@@ -3019,7 +3046,7 @@ select:focus {
   margin-bottom: 8px;
   font-size: 14px;
   font-weight: 500;
-  color: #374151;
+  color: var(--app-text);
 }
 
 .form-group input[type="text"],
@@ -3029,11 +3056,11 @@ select:focus {
 .form-group textarea {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--app-border);
   border-radius: 6px;
   font-size: 14px;
-  color: #1f2937;
-  background: white;
+  color: var(--app-text);
+  background: var(--app-surface);
   transition: all 0.2s;
   box-sizing: border-box;
 }
@@ -3042,13 +3069,13 @@ select:focus {
 .form-group select:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: #25D366;
+  border-color: var(--app-accent);
   box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.1);
 }
 
 .form-group input::placeholder,
 .form-group textarea::placeholder {
-  color: #9ca3af;
+  color: var(--app-text-light);
 }
 
 .form-group select {
@@ -3062,6 +3089,7 @@ select:focus {
   display: flex;
   flex-direction: column;
   padding: 24px;
+  background: var(--app-bg);
 }
 
 .accounts-panel .panel-header {
@@ -3070,13 +3098,13 @@ select:focus {
   align-items: center;
   margin-bottom: 16px;
   padding-bottom: 16px;
-  border-bottom: 2px solid rgba(37, 211, 102, 0.2);
+  border-bottom: 2px solid var(--app-accent-light);
 }
 
 .accounts-panel .panel-header h2 {
   font-size: 24px;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--app-text);
   margin: 0;
   display: flex;
   align-items: center;
@@ -3089,13 +3117,13 @@ select:focus {
 }
 
 .accounts-panel .panel-desc {
-  background: rgba(37, 211, 102, 0.08);
-  border-left: 4px solid rgba(37, 211, 102, 0.5);
+  background: var(--app-accent-light);
+  border-left: 4px solid var(--app-accent);
   padding: 12px 16px;
   border-radius: 4px;
   margin-bottom: 20px;
   font-size: 13px;
-  color: var(--text-secondary);
+  color: var(--app-text-secondary);
   line-height: 1.6;
 }
 
@@ -3117,3 +3145,12 @@ select:focus {
   min-width: 80px;
 }
 
+/* 隐藏 Message Type 下拉框滚动条 */
+.message-type-dropdown {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.message-type-dropdown::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}

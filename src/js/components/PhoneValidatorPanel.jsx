@@ -115,7 +115,7 @@ const PhoneValidatorPanel = () => {
       
       {/* 导入区域 */}
       <div style={{ 
-        background: 'white', 
+        background: 'var(--app-surface)', 
         padding: '20px', 
         borderRadius: '8px', 
         marginBottom: '20px',
@@ -195,7 +195,7 @@ const PhoneValidatorPanel = () => {
       {/* 进度条 */}
       {validating && (
         <div style={{ 
-          background: 'white', 
+          background: 'var(--app-surface)', 
           padding: '20px', 
           borderRadius: '8px', 
           marginBottom: '20px',
@@ -231,7 +231,7 @@ const PhoneValidatorPanel = () => {
       {/* 验证结果 */}
       {stats && (
         <div style={{ 
-          background: 'white', 
+          background: 'var(--app-surface)', 
           padding: '20px', 
           borderRadius: '8px', 
           marginBottom: '20px',

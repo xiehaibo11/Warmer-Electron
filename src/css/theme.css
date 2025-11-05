@@ -1,0 +1,255 @@
+/**
+ * 主题 CSS Variables
+ * 支持亮色和暗色主题切换
+ */
+
+/* ==================== 亮色主题（默认） ==================== */
+body[data-theme='light'],
+:root {
+  /* 背景色 */
+  --app-bg: #f0f2f5;
+  --app-bg-secondary: #e9edef;
+  --app-surface: #ffffff;
+  --app-surface-hover: #f5f6f6;
+  --app-surface-2: #f8f9fa;
+  
+  /* 文本色 */
+  --app-text: #111b21;
+  --app-text-secondary: #667781;
+  --app-text-light: #8696a0;
+  --app-muted: #8696a0;
+  
+  /* 边框色 */
+  --app-border: #e9edef;
+  --app-border-light: #f0f2f5;
+  
+  /* WhatsApp 品牌色 */
+  --app-accent: #25D366;
+  --app-accent-hover: #20bd5f;
+  --app-accent-active: #1da851;
+  --app-accent-light: rgba(37, 211, 102, 0.1);
+  
+  /* 辅助色 */
+  --app-primary: #00a5f4;
+  --app-primary-hover: #0095e0;
+  --app-danger: #ea4335;
+  --app-danger-hover: #d93025;
+  --app-warning: #ff9800;
+  --app-success: #25D366;
+  --app-info: #00a5f4;
+  
+  /* 圆角 */
+  --app-radius-xs: 4px;
+  --app-radius-sm: 8px;
+  --app-radius-md: 12px;
+  --app-radius-lg: 16px;
+  --app-radius-xl: 20px;
+  --app-radius-full: 9999px;
+  
+  /* 阴影 */
+  --app-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --app-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  --app-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --app-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --app-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  
+  /* 过渡 */
+  --app-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --app-transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --app-transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  
+  /* 图标滤镜 - 亮色主题下不需要滤镜 */
+  --icon-filter: none;
+}
+
+/* ==================== 暗色主题 ==================== */
+body[data-theme='dark'] {
+  /* 背景色 - 使用灰黑色系，避免纯黑 */
+  --app-bg: #1a1d21;
+  --app-bg-secondary: #23262a;
+  --app-surface: #2a2d31;
+  --app-surface-hover: #33363a;
+  --app-surface-2: #1f2226;
+  
+  /* 文本色 */
+  --app-text: #e9edef;
+  --app-text-secondary: #adb5bd;
+  --app-text-light: #8696a0;
+  --app-muted: #6c757d;
+  
+  /* 边框色 */
+  --app-border: #3e4347;
+  --app-border-light: #33363a;
+  
+  /* WhatsApp 品牌色保持不变 */
+  --app-accent: #25D366;
+  --app-accent-hover: #20bd5f;
+  --app-accent-active: #1da851;
+  --app-accent-light: rgba(37, 211, 102, 0.15);
+  
+  /* 辅助色 */
+  --app-primary: #0095e0;
+  --app-primary-hover: #0084c9;
+  --app-danger: #f44336;
+  --app-danger-hover: #e53935;
+  --app-warning: #ffa726;
+  --app-success: #25D366;
+  --app-info: #29b6f6;
+  
+  /* 阴影 - 暗色主题下使用更深的阴影 */
+  --app-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --app-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  --app-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --app-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+  --app-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+  
+  /* 图标滤镜 - 暗色主题下反转深色图标使其可见 */
+  --icon-filter: invert(1) brightness(0.9);
+}
+
+/* ==================== 主题切换过渡 ==================== */
+body[data-theme='light'] {
+  color-scheme: light;
+}
+
+body[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* 为主题切换添加平滑过渡 */
+* {
+  transition: background-color var(--app-transition-base),
+              border-color var(--app-transition-base),
+              color var(--app-transition-base);
+}
+
+/* 排除需要快速响应的元素 */
+button,
+input,
+select,
+textarea,
+.no-theme-transition {
+  transition: none;
+}
+
+/* ==================== 暗黑模式图标适配 ==================== */
+/* 在暗黑模式下，为左侧栏的深色图标增加亮度，使其在深色背景上可见 */
+body[data-theme='dark'] .account-list-container img,
+body[data-theme='dark'] .account-sidebar img,
+body[data-theme='dark'] .sidebar-actions img,
+body[data-theme='dark'] .module-icon img,
+body[data-theme='dark'] .module-item img,
+body[data-theme='dark'] .action-buttons img,
+body[data-theme='dark'] .account-actions img {
+  filter: brightness(0.8) invert(1);
+  opacity: 0.9;
+}
+
+/* 排除不需要反色的图标（头像、暗黑模式切换按钮等） */
+body[data-theme='dark'] .account-avatar,
+body[data-theme='dark'] .account-icon,
+body[data-theme='dark'] .theme-toggle img,
+body[data-theme='dark'] .no-invert {
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+/* WebView 中的图片不应用滤镜 */
+body[data-theme='dark'] webview img {
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+/* ==================== 暗黑模式按钮样式 ==================== */
+/* 移除按钮的所有默认背景和高亮效果 */
+.theme-toggle {
+  background: transparent !important;
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus,
+.theme-toggle:active,
+.theme-toggle:focus-visible {
+  background: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* 移除所有按钮在不同状态下的背景 */
+button.theme-toggle,
+button.theme-toggle:hover,
+button.theme-toggle:focus,
+button.theme-toggle:active {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* ==================== 左侧栏按钮样式优化 ==================== */
+/* 移除左侧栏所有按钮的点击高亮效果 */
+.account-list-container button,
+.account-actions button,
+.module-item button {
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 移除按钮点击/悬停时的背景色变化 */
+.account-list-container button:hover,
+.account-list-container button:focus,
+.account-list-container button:active,
+.account-actions button:hover,
+.account-actions button:focus,
+.account-actions button:active {
+  background: transparent !important;
+  outline: none !important;
+}
+
+/* 确保内联样式的按钮也保持透明 */
+button[style*="background: transparent"]:hover,
+button[style*="background: transparent"]:focus,
+button[style*="background: transparent"]:active {
+  background: transparent !important;
+}
+
+/* 暗黑模式下调整选中状态的按钮背景色 */
+body[data-theme='dark'] button[style*="background: rgb(227, 242, 253)"],
+body[data-theme='dark'] button[style*="background:#e3f2fd"],
+body[data-theme='dark'] button[style*="#e3f2fd"] {
+  background: rgba(33, 150, 243, 0.15) !important;
+  border-color: #42a5f5 !important;
+}
+
+/* ==================== 表单元素暗黑模式适配 ==================== */
+/* 暗黑模式下的 select 和 option */
+body[data-theme='dark'] select {
+  background: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+body[data-theme='dark'] select option {
+  background: var(--app-surface) !important;
+  color: var(--app-text) !important;
+}
+
+/* 暗黑模式下的 input 和 textarea */
+body[data-theme='dark'] input[type="text"],
+body[data-theme='dark'] input[type="number"],
+body[data-theme='dark'] input[type="password"],
+body[data-theme='dark'] input[type="email"],
+body[data-theme='dark'] textarea {
+  background: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+body[data-theme='dark'] input::placeholder,
+body[data-theme='dark'] textarea::placeholder {
+  color: var(--app-text-light) !important;
+  opacity: 0.6;
+}
+

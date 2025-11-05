@@ -425,8 +425,7 @@
         }
       } catch(e) {}
     })();
-  </script>
-  <script src="../js/phone-validator.js"></script>
+</script>
   <script src="../js/blaster/btn-interval.js"></script>
   <script src="../js/blaster/btn-average.js"></script>
   <script src="../js/blaster/btn-rest.js"></script>
@@ -440,7 +439,7 @@
         // 自动存储联系人列表供验证使用
         if (event.data.contacts && event.data.contacts.length > 0) {
           window.BlasterContacts = event.data.contacts;
-          console.log(`📋 收到 ${event.data.contacts.length} 个联系人`);
+          console.log(` 收到 ${event.data.contacts.length} 个联系人`);
         }
       }
     });

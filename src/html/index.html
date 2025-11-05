@@ -3,8 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- CSP: unsafe-eval 是必需的，因为使用 Babel 浏览器端编译 JSX -->
+  <!-- 注意：生产环境应预编译 JSX 并移除 unsafe-eval -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https: wss: ws:; font-src 'self' data:; media-src 'self' blob: data:;">
   <title>WhatsApp Warmer - 多账号养号软件</title>
+  
+  <!-- 抑制 Babel 生产环境警告 -->
+  <script>
+    // 过滤 Babel 和 Electron 的开发环境警告
+    (function() {
+      const originalError = console.error;
+      const originalWarn = console.warn;
+      
+      console.error = function(...args) {
+        const message = args.join(' ');
+        // 忽略 Babel 生产环境警告
+        if (message.includes('in-browser Babel transformer') || 
+            message.includes('precompile your scripts')) {
+          return;
+        }
+        originalError.apply(console, args);
+      };
+      
+      console.warn = function(...args) {
+        const message = args.join(' ');
+        // 忽略 Electron CSP 安全警告（已在主进程禁用）
+        if (message.includes('Electron Security Warning') ||
+            message.includes('Content-Security-Policy')) {
+          return;
+        }
+        originalWarn.apply(console, args);
+      };
+    })();
+  </script>
   <style>
     /* 基础样式 */
     * {
@@ -24,7 +55,7 @@
     }
   </style>
 </head>
-<body>
+<body data-theme="light">
   <div id="root"></div>
 
   <!-- 本地 React/ReactDOM/Babel（替换 CDN，保证离线可用） -->
@@ -32,21 +63,27 @@
   <script src="../js/vendor/react-dom.production.min.js"></script>
   <script src="../js/vendor/babel.min.js"></script>
   
+  <!-- 主题变量样式 -->
+  <link rel="stylesheet" href="../css/theme.css">
   <!-- 应用样式 -->
   <link rel="stylesheet" href="../css/App.css">
   <!-- Accounts 表格专用美化样式 -->
   <link rel="stylesheet" href="../css/accounts.css">
+  <!-- Message Report 样式 -->
+  <link rel="stylesheet" href="../css/message-report.css">
+  <!-- Campaign Report Dialog 样式 -->
+  <link rel="stylesheet" href="../css/campaign-report.css">
   <!-- 现代化UI样式 (覆盖) -->
   <link rel="stylesheet" href="../css/ModernUI.css">
   
   <!-- 加载配置和服务模块 -->
   <script src="../js/utils/config.js"></script>
+  <!-- ✅ 优化 3: Settings 统一管理器 -->
+  <script src="../js/utils/SettingsManager.js"></script>
   <script src="../js/services/api-service.js"></script>
   
   <!-- 加载养号逻辑 -->
   <script src="../js/warmer.js"></script>
-  <!-- 手机号验证功能 -->
-  <script src="../js/phone-validator.js"></script>
   <!-- Blaster 状态管理（供 React SettingsPanel 使用） -->
   <script src="../js/blaster/state.js"></script>
   <!-- Blaster 发送调度（跨账号顺序发送） -->
@@ -57,18 +94,34 @@
   <!-- 登录检测模块 -->
   <script src="../js/accountlogincheck.js"></script>
   
+  <!-- Number Filter API（主窗口使用，需要在组件加载前初始化） -->
+  <script src="../js/number-filter-api.js"></script>
+  
   <!-- 加载所有组件 -->
   <script type="text/babel" src="../js/components/buttons/StartButton.jsx"></script>
   <script type="text/babel" src="../js/components/buttons/StopButton.jsx"></script>
   <script type="text/babel" src="../js/components/buttons/UploadButton.jsx"></script>
   <script type="text/babel" src="../js/components/buttons/ExportButton.jsx"></script>
   <script type="text/babel" src="../js/components/Dialog.jsx"></script>
+  <script type="text/babel" src="../js/components/ThemeToggle.jsx"></script>
   <script type="text/babel" src="../js/components/AccountList.jsx"></script>
   <script type="text/babel" src="../js/components/ChatArea.jsx"></script>
   <script type="text/babel" src="../js/components/SettingsPanel.jsx"></script>
   <script type="text/babel" src="../js/components/AccountsPanel.jsx"></script>
-  <script type="text/babel" src="../js/components/ContactPanel.jsx"></script>
+  <script type="text/babel" src="../js/components/NumberFilterPanel.jsx"></script>
+  <!-- Blaster 子组件 -->
+  <script type="text/babel" src="../js/components/blaster/CaptionDialog.jsx"></script>
+  <script type="text/babel" src="../js/components/blaster/EmojiPicker.jsx"></script>
+  <script type="text/babel" src="../js/components/blaster/ManualImportDialog.jsx"></script>
+  <script type="text/babel" src="../js/components/blaster/CountryCodeDialog.jsx"></script>
+  <script type="text/babel" src="../js/components/blaster/ContactListDialog.jsx"></script>
+  <script type="text/babel" src="../js/components/blaster/MediaSection.jsx"></script>
+  <script type="text/babel" src="../js/components/blaster/ButtonsSection.jsx"></script>
+  <script type="text/babel" src="../js/components/blaster/ListMenuSection.jsx"></script>
+  <script type="text/babel" src="../js/components/blaster/ExcelImportWizard.jsx"></script>
   <script type="text/babel" src="../js/components/BlasterPanel.jsx"></script>
+  <script type="text/babel" src="../js/components/CampaignReportDialog.jsx"></script>
+  <script type="text/babel" src="../js/components/MessageReportPanel.jsx"></script>
   <script type="text/babel" src="../js/components/ModuleBar.jsx"></script>
   <script type="text/babel" src="../js/App.jsx"></script>
   

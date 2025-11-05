@@ -1,9 +1,31 @@
 {
   "msgIndex": 0,
-  "currentRoundIndex": 0,
-  "currentTargetIndex": 0,
-  "startTime": null,
+  "currentRoundIndex": 1,
+  "currentTargetIndex": 1,
+  "startTime": "2025-11-03T08:05:08.094Z",
   "isRunning": false,
-  "stats": [],
-  "timestamp": ""
+  "stats": [
+    {
+      "accountId": "1762174126253",
+      "sent": 15,
+      "received": 7,
+      "totalTime": 0,
+      "lastMessageTime": "2025-11-04T07:19:20.243Z"
+    },
+    {
+      "accountId": "1762190144111",
+      "sent": 3,
+      "received": 11,
+      "totalTime": 0,
+      "lastMessageTime": "2025-11-04T07:19:20.243Z"
+    },
+    {
+      "accountId": "1762190162800",
+      "sent": 1,
+      "received": 1,
+      "totalTime": 0,
+      "lastMessageTime": "2025-11-04T07:17:43.267Z"
+    }
+  ],
+  "timestamp": "2025-11-04T07:19:44.623Z"
 }

@@ -20,18 +20,22 @@ function AccountList({
 }) {
   
   const handleModuleClick = (moduleKey) => {
+    console.log('[AccountList] Module clicked:', moduleKey);
     if (typeof onSelectModule === 'function') {
+      console.log('[AccountList] Calling onSelectModule');
       onSelectModule(moduleKey);
+    } else {
+      console.error('[AccountList] onSelectModule is not a function');
     }
   };
 
   /**
-   * 获取状态颜色
+   * Get status color
    */
   const getStatusColor = (status) => {
     switch (status) {
       case 'online':
-        return '#25D366'; // WhatsApp 绿色
+        return '#25D366'; // WhatsApp Green
       case 'offline':
         return '#999';
       case 'error':
@@ -42,40 +46,40 @@ function AccountList({
   };
 
   /**
-   * 获取状态文本
+   * Get status text
    */
   const getStatusText = (status) => {
     switch (status) {
       case 'online':
-        return '在线';
+        return 'Online';
       case 'offline':
-        return '离线';
+        return 'Offline';
       case 'error':
-        return '错误';
+        return 'Error';
       default:
-        return '未知';
+        return 'Unknown';
     }
   };
 
   return (
     <div className="account-list-container">
-      {/* 头部标题 */}
+      {/* Header */}
       <div className="account-list-header">
-        <h2>账号管理</h2>
+        <h2>IP Management</h2>
         <span className="account-count">{accounts.length}/100</span>
       </div>
 
-      {/* 操作按钮 */}
+      {/* Action Buttons */}
       <div className="account-actions">
-        <button className="btn-add" onClick={onAddAccount} title="添加新账号">
-          <img src="../assets/icons/添加新账号.png" alt="添加" style={{width: '32px', height: '32px', display: 'block'}} />
+        <button className="btn-add" onClick={onAddAccount} title="Add New Account">
+          <img src="../assets/icons/添加新账号.png" alt="Add" style={{width: '16px', height: '16px', display: 'block'}} />
         </button>
-        <button className="btn-clear" onClick={onClearAccounts} title="清空所有账号">
-          <img src="../assets/icons/删除.png" alt="删除" style={{width: '28px', height: '28px', display: 'block'}} />
+        <button className="btn-clear" onClick={onClearAccounts} title="Clear All Accounts">
+          <img src="../assets/icons/删除.png" alt="Delete" style={{width: '16px', height: '16px', display: 'block'}} />
         </button>
       </div>
 
-      {/* 功能模块按钮 */}
+      {/* Function Module Buttons */}
       <div style={{
         display: 'flex',
         flexDirection: 'column',
@@ -85,97 +89,155 @@ function AccountList({
       }}>
         <button
           onClick={() => handleModuleClick('smart-engagement')}
-          title="自动养号"
+          title="Smart Engagement"
           style={{
             width: '44px',
             height: '44px',
             padding: '6px',
-            background: currentModule === 'smart-engagement' ? '#e3f2fd' : 'transparent',
-            border: currentModule === 'smart-engagement' ? '2px solid #2196F3' : 'none',
+            background: currentModule === 'smart-engagement' ? 'var(--app-accent-light)' : 'transparent',
+            border: 'none',
             borderRadius: '8px',
             cursor: 'pointer',
             outline: 'none',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center'
+            justifyContent: 'center',
+            transition: 'background 0.2s'
           }}
         >
-          <img src="../assets/icons/自动养号.png" alt="养号" style={{width: '32px', height: '32px', display: 'block'}} />
+          <img src="../assets/icons/自动养号.png" alt="Engagement" style={{width: '16px', height: '16px', display: 'block'}} />
+        </button>
+        <button
+          onClick={() => handleModuleClick('template-manager')}
+          title="Template Manager"
+          style={{
+            width: '44px',
+            height: '44px',
+            padding: '6px',
+            background: currentModule === 'template-manager' ? 'var(--app-accent-light)' : 'transparent',
+            border: 'none',
+            borderRadius: '8px',
+            cursor: 'pointer',
+            outline: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transition: 'background 0.2s'
+          }}
+        >
+          <img src="../assets/icons/template.png" alt="Template Manager" style={{width: '16px', height: '16px', display: 'block'}} />
         </button>
         <button
           onClick={() => handleModuleClick('blaster')}
-          title="批量群发"
+          title="Mass Sender"
           style={{
             width: '44px',
             height: '44px',
             padding: '6px',
-            background: currentModule === 'blaster' ? '#e3f2fd' : 'transparent',
-            border: currentModule === 'blaster' ? '2px solid #2196F3' : 'none',
+            background: currentModule === 'blaster' ? 'var(--app-accent-light)' : 'transparent',
+            border: 'none',
             borderRadius: '8px',
             cursor: 'pointer',
             outline: 'none',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center'
+            justifyContent: 'center',
+            transition: 'background 0.2s'
           }}
         >
-          <img src="../assets/icons/mass.png" alt="群发" style={{width: '32px', height: '32px', display: 'block'}} />
+          <img src="../assets/icons/mass.png" alt="Mass Sender" style={{width: '16px', height: '16px', display: 'block'}} />
         </button>
         <button
-          onClick={() => handleModuleClick('contact')}
-          title="联系人管理"
+          onClick={() => handleModuleClick('number-filter')}
+          title="Number Filter"
           style={{
             width: '44px',
             height: '44px',
             padding: '6px',
-            background: currentModule === 'contact' ? '#e3f2fd' : 'transparent',
-            border: currentModule === 'contact' ? '2px solid #2196F3' : 'none',
+            background: currentModule === 'number-filter' ? 'var(--app-accent-light)' : 'transparent',
+            border: 'none',
             borderRadius: '8px',
             cursor: 'pointer',
             outline: 'none',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center'
+            justifyContent: 'center',
+            transition: 'background 0.2s'
           }}
         >
-          <img src="../assets/icons/contact.png" alt="联系人" style={{width: '32px', height: '32px', display: 'block'}} />
+          <img src="../assets/icons/滤网损耗.png" alt="Number Filter" style={{width: '16px', height: '16px', display: 'block'}} />
+        </button>
+        <button
+          onClick={() => {
+            console.log('[AccountList] Message Report button clicked!');
+            handleModuleClick('message-report');
+          }}
+          title="Message Report"
+          style={{
+            width: '44px',
+            height: '44px',
+            padding: '6px',
+            background: currentModule === 'message-report' ? 'var(--app-accent-light)' : 'transparent',
+            border: 'none',
+            borderRadius: '8px',
+            cursor: 'pointer',
+            outline: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transition: 'background 0.2s'
+          }}
+        >
+          <img src="../assets/icons/Message Report.png" alt="Message Report" style={{width: '16px', height: '16px', display: 'block'}} />
         </button>
         <button
           onClick={() => handleModuleClick('accounts')}
-          title="账号管理"
+          title="IP Management"
           style={{
             width: '44px',
             height: '44px',
             padding: '6px',
-            background: currentModule === 'accounts' ? '#e3f2fd' : 'transparent',
-            border: currentModule === 'accounts' ? '2px solid #2196F3' : 'none',
+            background: currentModule === 'accounts' ? 'var(--app-accent-light)' : 'transparent',
+            border: 'none',
             borderRadius: '8px',
             cursor: 'pointer',
             outline: 'none',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center'
+            justifyContent: 'center',
+            transition: 'background 0.2s'
           }}
         >
-          <img src="../assets/icons/IP管理.png" alt="账号" style={{width: '32px', height: '32px', display: 'block'}} />
+          <img src="../assets/icons/IP管理.png" alt="IP Management" style={{width: '16px', height: '16px', display: 'block'}} />
         </button>
       </div>
 
-      {/* 账号列表 */}
+      {/* Dark Mode Toggle */}
+      <div style={{
+        padding: '12px 0',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 'auto'
+      }}>
+        {window.ThemeToggle && React.createElement(window.ThemeToggle)}
+      </div>
+
+      {/* Account List */}
       <div className="account-list">
         {accounts.length === 0 ? (
           <div className="empty-message">
-            暂无账号，请添加账号
+            No accounts yet, please add an account
           </div>
         ) : (
           accounts.map((account, index) => {
-            // 构建详细的悬浮提示信息
+            // Build detailed tooltip info
             const tooltipInfo = [
-              `序号: ${index + 1}`,
-              `账号: ${account.name}`,
-              `手机: ${account.phone || '未检测'}`,
-              `状态: ${getStatusText(account.status)}`,
-              account.proxy?.enabled ? `代理: ${account.proxy.type}://${account.proxy.host}:${account.proxy.port}` : '代理: 未启用'
+              `Number: ${index + 1}`,
+              `Account: ${account.name}`,
+              `Phone: ${account.phone || 'Not Detected'}`,
+              `Status: ${getStatusText(account.status)}`,
+              account.proxy?.enabled ? `Proxy: ${account.proxy.type}://${account.proxy.host}:${account.proxy.port}` : 'Proxy: Not Enabled'
             ].join('\n');
 
             return (
@@ -183,7 +245,13 @@ function AccountList({
                 key={account.id}
                 className={`account-item ${selectedAccount?.id === account.id ? 'active' : ''}`}
                 data-account-id={account.id}
-                onClick={() => onSelectAccount(account)}
+                onClick={() => {
+                  console.log('[AccountList] Account clicked:', account.name);
+                  // 只选择账号，不切换模块
+                  if (onSelectAccount) {
+                    onSelectAccount(account);
+                  }
+                }}
                 onContextMenu={(e) => { e.preventDefault(); onEditAccountName && onEditAccountName(account); }}
                 title={tooltipInfo}
               >
@@ -209,8 +277,6 @@ function AccountList({
                     className="account-icon" 
                     style={{ display: account.avatarUrl ? 'none' : 'block' }}
                   />
-                  {/* 状态徽章：根据账号状态切换颜色（online/banned/offline） */}
-                  <div className={`status-badge ${account.status === 'banned' ? 'banned' : account.status === 'online' ? 'online' : 'offline'}`}></div>
                 </div>
 
                 {/* 删除按钮（悬停显示） */}
@@ -220,7 +286,7 @@ function AccountList({
                     e.stopPropagation();
                     onDeleteAccount(account.id);
                   }}
-                  title="删除此账号"
+                  title="Delete this account"
                 >
                   ✖
                 </button>

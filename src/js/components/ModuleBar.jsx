@@ -12,13 +12,9 @@ function ModuleBar({ currentModule, onSelectModule, onOpenSettings }) {
   const [isExpanded, setIsExpanded] = useState(false);
   
   const handleModuleClick = (moduleKey) => {
-    // 切换模块
+    // 切换模块（App.jsx 的 handleModuleSelect 会自动处理打开面板）
     if (typeof onSelectModule === 'function') {
       onSelectModule(moduleKey);
-    }
-    // 打开设置面板
-    if (typeof onOpenSettings === 'function') {
-      onOpenSettings();
     }
   };
   
@@ -53,14 +49,14 @@ function ModuleBar({ currentModule, onSelectModule, onOpenSettings }) {
           {isExpanded ? '◀' : '▶'}
         </button>
         {isExpanded && (
-          <span style={{ fontSize: '14px', fontWeight: '600', color: '#333' }}>菜单</span>
+          <span style={{ fontSize: '14px', fontWeight: '600', color: '#333' }}>Menu</span>
         )}
       </div>
 
       <div className="module-list">
         <div
           className={`module-item ${currentModule === 'smart-engagement' ? 'active' : ''}`}
-          title="自动养号"
+          title="Smart Engagement"
           onClick={() => handleModuleClick('smart-engagement')}
           style={{
             display: 'flex',
@@ -71,13 +67,13 @@ function ModuleBar({ currentModule, onSelectModule, onOpenSettings }) {
           }}
         >
           <div className="module-icon">
-            <img src="../assets/icons/自动养号.png" alt="养号" style={{width: '32px', height: '32px', display: 'block'}} />
+            <img src="../assets/icons/自动养号.png" alt="Engagement" style={{width: '16px', height: '16px', display: 'block'}} />
           </div>
-          {isExpanded && <div className="module-label" style={{ whiteSpace: 'nowrap' }}>养号</div>}
+          {isExpanded && <div className="module-label" style={{ whiteSpace: 'nowrap' }}>Engagement</div>}
         </div>
         <div
           className={`module-item ${currentModule === 'blaster' ? 'active' : ''}`}
-          title="批量群发"
+          title="Mass Sender"
           onClick={() => handleModuleClick('blaster')}
           style={{
             display: 'flex',
@@ -88,14 +84,14 @@ function ModuleBar({ currentModule, onSelectModule, onOpenSettings }) {
           }}
         >
           <div className="module-icon">
-            <img src="../assets/icons/mass.png" alt="群发" style={{width: '32px', height: '32px', display: 'block'}} />
+            <img src="../assets/icons/mass.png" alt="Mass Sender" style={{width: '16px', height: '16px', display: 'block'}} />
           </div>
-          {isExpanded && <div className="module-label" style={{ whiteSpace: 'nowrap' }}>群发</div>}
+          {isExpanded && <div className="module-label" style={{ whiteSpace: 'nowrap' }}>Mass Sender</div>}
         </div>
         <div
-          className={`module-item ${currentModule === 'contact' ? 'active' : ''}`}
-          title="联系人管理"
-          onClick={() => handleModuleClick('contact')}
+          className={`module-item ${currentModule === 'number-filter' ? 'active' : ''}`}
+          title="Number Filter"
+          onClick={() => handleModuleClick('number-filter')}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -105,13 +101,30 @@ function ModuleBar({ currentModule, onSelectModule, onOpenSettings }) {
           }}
         >
           <div className="module-icon">
-            <img src="../assets/icons/contact.png" alt="联系人" style={{width: '32px', height: '32px', display: 'block'}} />
+            <img src="../assets/icons/滤网损耗.png" alt="Number Filter" style={{width: '16px', height: '16px', display: 'block'}} />
           </div>
-          {isExpanded && <div className="module-label" style={{ whiteSpace: 'nowrap' }}>联系人</div>}
+          {isExpanded && <div className="module-label" style={{ whiteSpace: 'nowrap' }}>Number Filter</div>}
+        </div>
+        <div
+          className={`module-item ${currentModule === 'message-report' ? 'active' : ''}`}
+          title="Message Report"
+          onClick={() => handleModuleClick('message-report')}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: isExpanded ? '12px' : '0',
+            justifyContent: isExpanded ? 'flex-start' : 'center',
+            padding: isExpanded ? '12px 16px' : '12px 0'
+          }}
+        >
+          <div className="module-icon">
+            <img src="../assets/icons/Message Report.png" alt="Message Report" style={{width: '16px', height: '16px', display: 'block'}} />
+          </div>
+          {isExpanded && <div className="module-label" style={{ whiteSpace: 'nowrap' }}>Message Report</div>}
         </div>
         <div
           className={`module-item ${currentModule === 'accounts' ? 'active' : ''}`}
-          title="账号管理"
+          title="IP Management"
           onClick={() => handleModuleClick('accounts')}
           style={{
             display: 'flex',
@@ -122,9 +135,9 @@ function ModuleBar({ currentModule, onSelectModule, onOpenSettings }) {
           }}
         >
           <div className="module-icon">
-            <img src="../assets/icons/IP管理.png" alt="账号" style={{width: '32px', height: '32px', display: 'block'}} />
+            <img src="../assets/icons/IP管理.png" alt="IP Management" style={{width: '16px', height: '16px', display: 'block'}} />
           </div>
-          {isExpanded && <div className="module-label" style={{ whiteSpace: 'nowrap' }}>账号</div>}
+          {isExpanded && <div className="module-label" style={{ whiteSpace: 'nowrap' }}>IP Management</div>}
         </div>
       </div>
       <div className="module-bar-footer" style={{
@@ -135,7 +148,7 @@ function ModuleBar({ currentModule, onSelectModule, onOpenSettings }) {
         padding: isExpanded ? '12px 16px' : '12px 0',
         gap: isExpanded ? '0' : '8px'
       }}>
-        <img src="../assets/icons/后台管理.png" alt="后台管理" style={{width: '32px', height: '32px', display: 'block'}} />
+        <img src="../assets/icons/后台管理.png" alt="后台管理" style={{width: '16px', height: '16px', display: 'block'}} />
         <div className="version-info" style={{ fontSize: isExpanded ? '12px' : '10px' }}>v1.0.0</div>
       </div>
     </div>

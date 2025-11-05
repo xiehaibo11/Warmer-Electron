@@ -4,9 +4,16 @@
   "description": "WhatsApp 多账号养号软件 - Electron + React",
   "main": "main.js",
   "scripts": {
-    "start": "chcp 65001 >nul 2>&1 & electron .",
-    "start:unix": "electron .",
-    "build": "electron-builder"
+    "start": "powershell -ExecutionPolicy Bypass -File start-utf8.ps1",
+    "start:utf8": "start-utf8.cmd",
+    "start:ps": "powershell -ExecutionPolicy Bypass -File start-utf8.ps1",
+    "start:cmd": "start.cmd",
+    "start:raw": "electron .",
+    "electron": "electron .",
+    "dev": "electron .",
+    "clean": "rimraf release && rimraf .cache",
+    "build": "electron-builder",
+    "build:fresh": "npm run clean && npm run build"
   },
   "keywords": [
     "whatsapp",
@@ -17,23 +24,50 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "electron-store": "^8.1.0",
-    "exceljs": "^4.3.0"
+    "electron-store": "^8.2.0",
+    "exceljs": "^4.3.0",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.34.4",
+    "whatsapp-web.js": "^1.34.1"
   },
   "devDependencies": {
-    "electron": "^27.0.0",
+    "electron": "^27.3.11",
     "electron-builder": "^24.6.4",
+    "rimraf": "^6.1.0",
     "socks-proxy-agent": "^8.0.5"
   },
   "build": {
-    "appId": "com.whatsapp.warmer",
-    "productName": "Whastapp Warmer",
+    "appId": "com.whatsapp.wasetup",
+    "productName": "WASetup",
     "directories": {
-      "output": "dist"
+      "output": "release"
     },
+    "artifactName": "${productName} Setup.${ext}",
+    "files": [
+      "main.js",
+      "src/**/*",
+      "package.json",
+      "logopic.ico",
+      "logopic-256.ico",
+      "!server.js",
+      "!test-*.js",
+      "!verify-*.js",
+      "!backup/**/*",
+      "!.wendang/**/*",
+      "!*.md"
+    ],
     "win": {
       "target": "nsis",
-      "icon": "logopic-256.ico"
+      "icon": "logopic-256.ico",
+      "requestedExecutionLevel": "requireAdministrator"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "WASetup",
+      "include": "installer.nsh"
     }
   }
 }

@@ -1,10 +1,10 @@
 /**
- * 账号管理面板（独立）
- * 功能：
- * 1. 显示所有账号及详细信息
- * 2. IP地址、登录状态、创建时间
- * 3. 代理配置和管理
- * 4. 手机号自动检测
+ * IP Management Panel (Standalone)
+ * Features:
+ * 1. Display all accounts and details
+ * 2. IP address, login status, creation time
+ * 3. Proxy configuration and management
+ * 4. Automatic phone number detection
  */
 
 const { useState, useEffect } = React;
@@ -17,15 +17,19 @@ function AccountsPanel({ accounts, onRefresh }) {
     accountId: null, 
     config: { enabled: false, type: 'http', host: '', port: '', username: '', password: '' }
   });
-  const [proxyImportDialog, setProxyImportDialog] = useState({ open: false, text: '' });
+  const [proxyImportDialog, setProxyImportDialog] = useState({ 
+    open: false, 
+    text: '',
+    selectedAccounts: [] // 选中的账号ID列表
+  });
 
   /**
-   * 格式化时间
+   * Format timestamp
    */
   const formatDate = (timestamp) => {
     if (!timestamp) return '-';
     const date = new Date(timestamp);
-    return date.toLocaleString('zh-CN', {
+    return date.toLocaleString('en-US', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -35,15 +39,15 @@ function AccountsPanel({ accounts, onRefresh }) {
   };
 
   /**
-   * 获取状态文本
+   * Get status text
    */
   const getStatusText = (status) => {
     switch (status) {
-      case 'online': return '在线';
-      case 'offline': return '离线';
-      case 'banned': return '封禁';
-      case 'loading': return '加载中';
-      default: return '未知';
+      case 'online': return 'Online';
+      case 'offline': return 'Offline';
+      case 'banned': return 'Banned';
+      case 'loading': return 'Loading';
+      default: return 'Unknown';
     }
   };
 
@@ -61,10 +65,10 @@ function AccountsPanel({ accounts, onRefresh }) {
   };
 
   /**
-   * 🎨 手机号格式化函数 - 美化显示
+   * 🎨 Phone number formatting function - beautify display
    */
   const formatPhoneNumber = (phone) => {
-    if (!phone) return '未检测';
+    if (!phone) return 'Not Detected';
     
     // 如果是纯数字，进行格式化
     const cleaned = String(phone).replace(/[^\d]/g, '');
@@ -110,7 +114,7 @@ function AccountsPanel({ accounts, onRefresh }) {
   return (
     <div className="accounts-panel">
       <div className="panel-header">
-        <h2>👥 账号管理</h2>
+        <h2>👥 IP Management</h2>
         <div className="panel-actions">
           <button 
             className="btn btn-secondary" 
@@ -119,36 +123,36 @@ function AccountsPanel({ accounts, onRefresh }) {
                 const result = await ipcRenderer.invoke('fix-all-phone-numbers');
                 if (result && result.success) {
                   if (result.fixedCount > 0) {
-                    alert(`✅ 成功修复 ${result.fixedCount} 个账号的手机号格式`);
+                    alert(`✓ Successfully fixed ${result.fixedCount} phone number format(s)`);
                   } else {
-                    alert('✓ 所有手机号格式正确，无需修复');
+                    alert('✓ All phone numbers are correct, no fix needed');
                   }
                   if (typeof onRefresh === 'function') {
                     onRefresh();
                   }
                 } else {
-                  alert(`❌ 修复失败：${result && result.message || '未知错误'}`);
+                  alert(`✗ Fix failed: ${result && result.message || 'Unknown error'}`);
                 }
               } catch (err) {
-                alert(`❌ 修复异常：${err.message}`);
+                alert(`✗ Fix error: ${err.message}`);
               }
             }}
-            title="修复所有账号的手机号格式（清除多余空格）"
+            title="Fix phone number formats for all accounts (remove extra spaces)"
           >
-            🔧 修复手机号
+            🔧 Fix Phone Numbers
           </button>
           <button 
             className="btn btn-secondary" 
-            onClick={() => setProxyImportDialog({ open: true, text: '' })}
-            title="批量导入代理配置"
+            onClick={() => setProxyImportDialog({ open: true, text: '', selectedAccounts: [] })}
+            title="Batch import proxy configurations"
           >
-            📥 导入代理
+            📥 Import Proxies
           </button>
         </div>
       </div>
 
       <div className="panel-desc">
-        ✨ 手机号自动检测；右击代理单元格可配置代理；支持批量导入代理配置
+        ✨ Auto phone number detection; Right-click proxy cell to configure; Batch proxy import supported
       </div>
 
       <div className="stats-table-container">
@@ -156,20 +160,20 @@ function AccountsPanel({ accounts, onRefresh }) {
           <thead>
             <tr>
               <th className="col-index">#</th>
-              <th className="col-name">账号名称</th>
-              <th className="col-status">状态</th>
-              <th className="col-phone">手机号</th>
-              <th className="col-ip">IP地址</th>
-              <th className="col-proxy">代理</th>
-              <th className="col-proxy-switch">代理开关</th>
-              <th className="col-created">创建时间</th>
-              <th className="col-actions">操作</th>
+              <th className="col-name">Account Name</th>
+              <th className="col-status">Status</th>
+              <th className="col-phone">Phone</th>
+              <th className="col-ip">IP Address</th>
+              <th className="col-proxy">Proxy</th>
+              <th className="col-proxy-switch">Proxy Switch</th>
+              <th className="col-created">Created At</th>
+              <th className="col-actions">Actions</th>
             </tr>
           </thead>
           <tbody>
             {accounts.length === 0 ? (
               <tr>
-                <td colSpan="9" className="empty-stats">暂无账号</td>
+                <td colSpan="9" className="empty-stats">No accounts</td>
               </tr>
             ) : (
               accounts.map((acc, idx) => {
@@ -182,7 +186,7 @@ function AccountsPanel({ accounts, onRefresh }) {
                 return (
                   <tr key={acc.id}>
                     <td className="col-index">{idx + 1}</td>
-                    <td className="col-name" style={{ fontWeight: 600 }}>{acc.name || `账号${idx + 1}`}</td>
+                    <td className="col-name" style={{ fontWeight: 600 }}>{acc.name || `Account ${idx + 1}`}</td>
                     <td 
                       className={`col-status status-${acc.status || 'offline'}`}
                       title={getStatusText(acc.status)}
@@ -192,7 +196,7 @@ function AccountsPanel({ accounts, onRefresh }) {
                     </td>
                     <td
                       className="col-phone"
-                      title={acc.phone ? `手机号（自动检测）: ${formatPhoneNumber(acc.phone)}` : '等待自动检测...'}
+                      title={acc.phone ? `Phone (Auto-detected): ${formatPhoneNumber(acc.phone)}` : 'Waiting for auto-detection...'}
                       style={{ 
                         fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace',
                         fontSize: '13px',
@@ -207,8 +211,8 @@ function AccountsPanel({ accounts, onRefresh }) {
                     <td 
                       className="col-ip"
                       title={acc.ipLocation ? 
-                        `IP: ${acc.ipAddress}\n国家: ${acc.ipLocation.country}\n城市: ${acc.ipLocation.city}\nISP: ${acc.ipLocation.isp || 'N/A'}` : 
-                        acc.ipAddress || '未检测到IP地址'}
+                        `IP: ${acc.ipAddress}\nCountry: ${acc.ipLocation.country}\nCity: ${acc.ipLocation.city}\nISP: ${acc.ipLocation.isp || 'N/A'}` : 
+                        acc.ipAddress || 'No IP address detected'}
                       style={{ 
                         fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace',
                         fontSize: '12px',
@@ -223,10 +227,10 @@ function AccountsPanel({ accounts, onRefresh }) {
                               style={{ 
                                 fontSize: '11px', 
                                 opacity: 0.7,
-                                backgroundColor: '#f0f9ff',
+                                backgroundColor: 'var(--app-accent-light)',
                                 padding: '2px 6px',
                                 borderRadius: '4px',
-                                color: '#0369a1'
+                                color: 'var(--app-primary)'
                               }}
                               title={`${acc.ipLocation.country} - ${acc.ipLocation.city}`}
                             >
@@ -238,8 +242,9 @@ function AccountsPanel({ accounts, onRefresh }) {
                     </td>
                     <td
                       className="col-proxy editable"
-                      title={proxy.enabled && proxy.host ? `代理已启用\n${proxyText}\n点击或右击编辑` : '点击或右击配置代理'}
-                      style={{ cursor: 'pointer' }}
+                      title={proxy.enabled && proxy.host ? `Proxy enabled\n${proxyText}\nClick or right-click to edit\n\nSupported paste formats:\n1. type://host:port:user:pass\n2. host:port:user:pass\n3. user:pass:host:port` : 'Click or right-click to configure proxy\n\nSupported paste formats:\n1. type://host:port:user:pass\n2. host:port:user:pass\n3. user:pass:host:port'}
+                      style={{ cursor: 'pointer', outline: 'none' }}
+                      tabIndex="0"
                       onClick={() => {
                         setProxyEditDialog({ 
                           open: true, 
@@ -254,6 +259,79 @@ function AccountsPanel({ accounts, onRefresh }) {
                           accountId: acc.id, 
                           config: proxy.host ? { ...proxy } : { enabled: false, type: 'http', host: '', port: '', username: '', password: '' }
                         });
+                      }}
+                      onPaste={async (e) => {
+                        e.preventDefault();
+                        const pastedText = e.clipboardData.getData('text').trim();
+                        
+                        console.log(`[PASTE] 接收到粘贴内容: ${pastedText}`);
+                        
+                        let proxyConfig = null;
+                        
+                        // 格式1: type://host:port:username:password (如: ssh://47.254.254.139:43001:user:pass)
+                        let match = pastedText.match(/^(\w+):\/\/([^:]+):(\d+)(?::([^:]+)(?::(.+))?)?$/);
+                        if (match) {
+                          const [, rawType, host, port, username, password] = match;
+                          const type = rawType.toLowerCase() === 'ssh' ? 'socks5' : rawType.toLowerCase();
+                          proxyConfig = { type, host, port, username: username || '', password: password || '' };
+                          console.log(` [PASTE] 解析格式1 (type://host:port:user:pass):`, proxyConfig);
+                        }
+                        
+                        // 格式2: host:port:username:password (如: us.novproxy.io:1000:user:pass)
+                        if (!proxyConfig) {
+                          match = pastedText.match(/^([a-zA-Z0-9\.\-]+):(\d+):([^:]+):(.+)$/);
+                          if (match) {
+                            const [, host, port, username, password] = match;
+                            proxyConfig = { type: 'socks5', host, port, username, password };
+                            console.log(` [PASTE] 解析格式2 (host:port:user:pass):`, proxyConfig);
+                          }
+                        }
+                        
+                        // 格式3: username:password:host:port (如: user:pass:ep.ipflygates.com:6616)
+                        if (!proxyConfig) {
+                          match = pastedText.match(/^([^:]+):([^:]+):([a-zA-Z0-9\.\-]+):(\d+)$/);
+                          if (match) {
+                            const [, username, password, host, port] = match;
+                            proxyConfig = { type: 'socks5', host, port, username, password };
+                            console.log(` [PASTE] 解析格式3 (user:pass:host:port):`, proxyConfig);
+                          }
+                        }
+                        
+                        if (proxyConfig) {
+                          // 添加 enabled 标志
+                          proxyConfig.enabled = true;
+                          
+                          console.log(`[PASTE] 准备保存到账号 ID: ${acc.id}`, proxyConfig);
+                          
+                          // 直接保存，不打开对话框
+                          try {
+                            const result = await ipcRenderer.invoke('update-account-proxy', acc.id, proxyConfig);
+                            console.log(`[PASTE] IPC 调用结果:`, result);
+                            
+                            if (result && result.success) {
+                              if (typeof onRefresh === 'function') {
+                                onRefresh();
+                              }
+                              console.log(` [PASTE] 代理已自动配置并启用: ${proxyConfig.type}://${proxyConfig.host}:${proxyConfig.port}`);
+                              // 用户友好的提示
+                              alert(`✓ Proxy configured successfully!\n\nType: ${proxyConfig.type}\nAddress: ${proxyConfig.host}:${proxyConfig.port}\nUser: ${proxyConfig.username}`);
+                            } else {
+                              console.error(`[PASTE] Save failed:`, result);
+                              alert(`Save failed: ${(result && result.message) || 'Unknown error'}`);
+                            }
+                          } catch (err) {
+                            console.error(`[PASTE] Exception:`, err);
+                            alert(`Proxy save error: ${err.message}`);
+                          }
+                        } else {
+                          // 格式不匹配，打开对话框让用户手动输入
+                          console.log(` [PASTE] 无法识别代理格式: ${pastedText}`);
+                          setProxyEditDialog({ 
+                            open: true, 
+                            accountId: acc.id, 
+                            config: proxy.host ? { ...proxy } : { enabled: false, type: 'http', host: '', port: '', username: '', password: '' }
+                          });
+                        }
                       }}
                     >
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px', justifyContent: 'center' }}>
@@ -287,18 +365,18 @@ function AccountsPanel({ accounts, onRefresh }) {
                         <span className="slider round"></span>
                       </label>
                     </td>
-                    <td className="col-created" style={{ fontSize: '12px', color: '#6b7280' }}>
+                    <td className="col-created" style={{ fontSize: '12px', color: 'var(--app-text-secondary)' }}>
                       {formatDate(acc.createdAt)}
                     </td>
                     <td className="col-actions">
-                      <button
+                        <button
                         className="btn btn-secondary btn-small"
                         disabled={!proxy.enabled || !proxy.host || !proxy.port}
                         onClick={async () => {
                           try {
                             const testBtn = document.activeElement;
                             const originalText = testBtn.textContent;
-                            testBtn.textContent = '测试中...';
+                            testBtn.textContent = 'Testing...';
                             testBtn.disabled = true;
                             
                             const result = await ipcRenderer.invoke('test-proxy', acc.id);
@@ -307,17 +385,17 @@ function AccountsPanel({ accounts, onRefresh }) {
                             testBtn.disabled = false;
                             
                             if (result && result.success) {
-                              alert(`✓ 代理连接成功\n\nIP: ${result.ip}\n位置: ${result.location || '未知'}\n延迟: ${result.latency}ms`);
+                              alert(`✓ Proxy connected\n\nIP: ${result.ip}\nLocation: ${result.location || 'Unknown'}\nLatency: ${result.latency}ms`);
                             } else {
-                              alert(`✗ 代理连接失败\n\n${(result && result.message) || '未知错误'}`);
+                              alert(`✗ Proxy connection failed\n\n${(result && result.message) || 'Unknown error'}`);
                             }
                           } catch (err) {
-                            alert(`测试代理出错：${err.message}`);
+                            alert(`Proxy test error: ${err.message}`);
                           }
                         }}
-                        title={!proxy.enabled || !proxy.host || !proxy.port ? '请先配置并启用代理' : '测试代理连接'}
+                        title={!proxy.enabled || !proxy.host || !proxy.port ? 'Please configure and enable proxy first' : 'Test proxy connection'}
                       >
-                        测试
+                        Test
                       </button>
                     </td>
                   </tr>
@@ -328,17 +406,17 @@ function AccountsPanel({ accounts, onRefresh }) {
         </table>
       </div>
 
-      {/* 代理编辑对话框 */}
+      {/* Proxy Edit Dialog */}
       {proxyEditDialog.open && (
         <div className="dialog-overlay" onClick={() => setProxyEditDialog({ ...proxyEditDialog, open: false })}>
           <div className="dialog-content" onClick={(e) => e.stopPropagation()}>
             <div className="dialog-header">
-              <h3>🔧 配置代理</h3>
+              <h3>🔧 Configure Proxy</h3>
               <button className="dialog-close" onClick={() => setProxyEditDialog({ ...proxyEditDialog, open: false })}>✕</button>
             </div>
             <div className="dialog-body">
               <div className="form-group">
-                <label>代理类型：</label>
+                <label>Proxy Type:</label>
                 <select 
                   value={proxyEditDialog.config.type || 'http'}
                   onChange={(e) => setProxyEditDialog({ ...proxyEditDialog, config: { ...proxyEditDialog.config, type: e.target.value } })}
@@ -350,44 +428,44 @@ function AccountsPanel({ accounts, onRefresh }) {
                 </select>
               </div>
               <div className="form-group">
-                <label>主机地址：</label>
+                <label>Host Address:</label>
                 <input 
                   type="text" 
-                  placeholder="例如: proxy.example.com 或 192.168.1.100"
+                  placeholder="e.g.: proxy.example.com or 192.168.1.100"
                   value={proxyEditDialog.config.host || ''}
                   onChange={(e) => setProxyEditDialog({ ...proxyEditDialog, config: { ...proxyEditDialog.config, host: e.target.value } })}
                 />
               </div>
               <div className="form-group">
-                <label>端口：</label>
+                <label>Port:</label>
                 <input 
                   type="number" 
-                  placeholder="例如: 8080"
+                  placeholder="e.g.: 8080"
                   value={proxyEditDialog.config.port || ''}
                   onChange={(e) => setProxyEditDialog({ ...proxyEditDialog, config: { ...proxyEditDialog.config, port: e.target.value } })}
                 />
               </div>
               <div className="form-group">
-                <label>用户名（可选）：</label>
+                <label>Username (Optional):</label>
                 <input 
                   type="text" 
-                  placeholder="如需认证，请输入用户名"
+                  placeholder="Enter username if authentication required"
                   value={proxyEditDialog.config.username || ''}
                   onChange={(e) => setProxyEditDialog({ ...proxyEditDialog, config: { ...proxyEditDialog.config, username: e.target.value } })}
                 />
               </div>
               <div className="form-group">
-                <label>密码（可选）：</label>
+                <label>Password (Optional):</label>
                 <input 
                   type="password" 
-                  placeholder="如需认证，请输入密码"
+                  placeholder="Enter password if authentication required"
                   value={proxyEditDialog.config.password || ''}
                   onChange={(e) => setProxyEditDialog({ ...proxyEditDialog, config: { ...proxyEditDialog.config, password: e.target.value } })}
                 />
               </div>
             </div>
             <div className="dialog-footer">
-              <button className="btn btn-secondary" onClick={() => setProxyEditDialog({ ...proxyEditDialog, open: false })}>取消</button>
+              <button className="btn btn-secondary" onClick={() => setProxyEditDialog({ ...proxyEditDialog, open: false })}>Cancel</button>
               <button 
                 className="btn btn-primary"
                 onClick={async () => {
@@ -402,96 +480,239 @@ function AccountsPanel({ accounts, onRefresh }) {
                         onRefresh();
                       }
                     } else {
-                      alert(`保存失败：${(result && result.message) || '未知错误'}`);
+                      alert(`Save failed: ${(result && result.message) || 'Unknown error'}`);
                     }
                   } catch (err) {
-                    alert(`保存代理配置出错：${err.message}`);
+                    alert(`Proxy save error: ${err.message}`);
                   }
                 }}
               >
-                保存
+                Save
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* 批量导入代理对话框 */}
+      {/* Batch Import Proxies Dialog */}
       {proxyImportDialog.open && (
-        <div className="dialog-overlay" onClick={() => setProxyImportDialog({ open: false, text: '' })}>
-          <div className="dialog-content" style={{ width: '600px' }} onClick={(e) => e.stopPropagation()}>
+        <div className="dialog-overlay" onClick={() => setProxyImportDialog({ open: false, text: '', selectedAccounts: [] })}>
+          <div className="dialog-content" style={{ width: '700px', maxHeight: '85vh' }} onClick={(e) => e.stopPropagation()}>
             <div className="dialog-header">
-              <h3>📥 批量导入代理</h3>
-              <button className="dialog-close" onClick={() => setProxyImportDialog({ open: false, text: '' })}>✕</button>
+              <h3>📥 Batch Import Proxies</h3>
+              <button className="dialog-close" onClick={() => setProxyImportDialog({ open: false, text: '', selectedAccounts: [] })}>✕</button>
             </div>
-            <div className="dialog-body">
-              <p style={{ marginBottom: '12px', fontSize: '13px', color: '#6b7280' }}>
-                每行一个代理，格式：<code style={{ background: '#f3f4f6', padding: '2px 6px', borderRadius: '3px' }}>type://host:port:username:password</code>
-              </p>
-              <p style={{ marginBottom: '12px', fontSize: '12px', color: '#9ca3af' }}>
-                示例：<br/>
-                <code style={{ display: 'block', background: '#f3f4f6', padding: '8px', borderRadius: '3px', marginTop: '4px' }}>
-                  http://proxy1.com:8080:user1:pass1<br/>
-                  socks5://proxy2.com:1080:user2:pass2<br/>
-                  http://proxy3.com:3128
-                </code>
-              </p>
-              <textarea
-                value={proxyImportDialog.text}
-                onChange={(e) => setProxyImportDialog({ ...proxyImportDialog, text: e.target.value })}
-                placeholder="粘贴代理列表..."
-                rows={10}
-                style={{ width: '100%', fontFamily: 'monospace', fontSize: '12px' }}
-              />
+            <div className="dialog-body" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+              {/* Account Selection Area */}
+              <div style={{ marginBottom: '16px', padding: '12px', background: 'var(--app-surface-2)', borderRadius: '6px', border: '1px solid var(--app-border-light)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                  <label style={{ fontSize: '14px', fontWeight: '600', color: 'var(--app-text)' }}>
+                    Select Accounts ({proxyImportDialog.selectedAccounts.length}/{accounts.length})
+                  </label>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button 
+                      className="btn btn-secondary btn-small"
+                      onClick={() => setProxyImportDialog({ 
+                        ...proxyImportDialog, 
+                        selectedAccounts: accounts.map(acc => acc.id) 
+                      })}
+                      style={{ padding: '4px 12px', fontSize: '12px' }}
+                    >
+                      Select All
+                    </button>
+                    <button 
+                      className="btn btn-secondary btn-small"
+                      onClick={() => setProxyImportDialog({ 
+                        ...proxyImportDialog, 
+                        selectedAccounts: [] 
+                      })}
+                      style={{ padding: '4px 12px', fontSize: '12px' }}
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+                <div style={{ 
+                  display: 'grid', 
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', 
+                  gap: '8px',
+                  maxHeight: '180px',
+                  overflowY: 'auto',
+                  padding: '8px',
+                  background: 'var(--app-surface)',
+                  borderRadius: '4px',
+                  border: '1px solid var(--app-border-light)'
+                }}>
+                  {accounts.map((acc, idx) => (
+                    <label key={acc.id} style={{ 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      gap: '8px',
+                      padding: '6px 10px',
+                      background: proxyImportDialog.selectedAccounts.includes(acc.id) ? 'var(--app-accent-light)' : 'var(--app-surface)',
+                      border: `1px solid ${proxyImportDialog.selectedAccounts.includes(acc.id) ? 'var(--app-accent)' : 'var(--app-border-light)'}`,
+                      borderRadius: '4px',
+                      cursor: 'pointer',
+                      fontSize: '13px',
+                      transition: 'all 0.2s'
+                    }}>
+                      <input 
+                        type="checkbox"
+                        checked={proxyImportDialog.selectedAccounts.includes(acc.id)}
+                        onChange={(e) => {
+                          const newSelected = e.target.checked
+                            ? [...proxyImportDialog.selectedAccounts, acc.id]
+                            : proxyImportDialog.selectedAccounts.filter(id => id !== acc.id);
+                          setProxyImportDialog({ ...proxyImportDialog, selectedAccounts: newSelected });
+                        }}
+                        style={{ cursor: 'pointer' }}
+                      />
+                      <span style={{ 
+                        color: 'var(--app-text-secondary)', 
+                        fontWeight: '500',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis'
+                      }}>
+                        #{idx + 1} {acc.name}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <p style={{ marginTop: '8px', fontSize: '12px', color: 'var(--app-text-secondary)' }}>
+                  💡 Proxies will be assigned to selected accounts in order
+                </p>
+              </div>
+
+              {/* Proxy List Input */}
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '600', color: 'var(--app-text)' }}>
+                  Proxy List
+                </label>
+                <p style={{ marginBottom: '8px', fontSize: '13px', color: 'var(--app-text-secondary)' }}>
+                  One proxy per line, format: <code style={{ background: 'var(--app-surface-2)', padding: '2px 6px', borderRadius: '3px' }}>type://host:port:username:password</code>
+                </p>
+                <p style={{ marginBottom: '12px', fontSize: '12px', color: 'var(--app-text-light)' }}>
+                  Example:<br/>
+                  <code style={{ display: 'block', background: 'var(--app-surface-2)', padding: '8px', borderRadius: '3px', marginTop: '4px' }}>
+                    http://proxy1.com:8080:user1:pass1<br/>
+                    socks5://proxy2.com:1080:user2:pass2<br/>
+                    http://proxy3.com:3128
+                  </code>
+                </p>
+                <textarea
+                  value={proxyImportDialog.text}
+                  onChange={(e) => setProxyImportDialog({ ...proxyImportDialog, text: e.target.value })}
+                  placeholder="Paste proxy list..."
+                  rows={8}
+                  style={{ 
+                    width: '100%', 
+                    fontFamily: 'monospace', 
+                    fontSize: '12px',
+                    padding: '8px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '4px',
+                    resize: 'vertical'
+                  }}
+                />
+              </div>
             </div>
             <div className="dialog-footer">
-              <button className="btn btn-secondary" onClick={() => setProxyImportDialog({ open: false, text: '' })}>取消</button>
+              <button className="btn btn-secondary" onClick={() => setProxyImportDialog({ open: false, text: '', selectedAccounts: [] })}>Cancel</button>
               <button 
                 className="btn btn-primary"
+                disabled={proxyImportDialog.selectedAccounts.length === 0}
                 onClick={async () => {
                   try {
                     const lines = proxyImportDialog.text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
                     if (lines.length === 0) {
-                      alert('请输入代理列表');
+                      alert('Please enter proxy list');
                       return;
                     }
-                    if (lines.length > accounts.length) {
-                      alert(`代理数量（${lines.length}）超过账号数量（${accounts.length}），将只导入前${accounts.length}个`);
+                    
+                    if (proxyImportDialog.selectedAccounts.length === 0) {
+                      alert('Please select at least one account');
+                      return;
+                    }
+                    
+                    // Get selected accounts (in original order)
+                    const selectedAccountsList = accounts.filter(acc => 
+                      proxyImportDialog.selectedAccounts.includes(acc.id)
+                    );
+                    
+                    if (lines.length > selectedAccountsList.length) {
+                      alert(`Proxy count (${lines.length}) exceeds selected accounts (${selectedAccountsList.length}), only first ${selectedAccountsList.length} will be imported`);
+                    } else if (lines.length < selectedAccountsList.length) {
+                      alert(`Proxy count (${lines.length}) is less than selected accounts (${selectedAccountsList.length}), some accounts won't get proxies`);
                     }
                     
                     let successCount = 0;
-                    for (let i = 0; i < Math.min(lines.length, accounts.length); i++) {
+                    let failedCount = 0;
+                    for (let i = 0; i < Math.min(lines.length, selectedAccountsList.length); i++) {
                       const line = lines[i];
-                      const match = line.match(/^(\w+):\/\/([^:]+):(\d+)(?::([^:]+)(?::(.+))?)?$/);
-                      if (!match) {
-                        console.warn(`跳过无效代理格式：${line}`);
+                      
+                      // 解析代理（支持三种格式）
+                      let proxyConfig = null;
+                      
+                      // 格式1: type://host:port:username:password
+                      let match = line.match(/^(\w+):\/\/([^:]+):(\d+)(?::([^:]+)(?::(.+))?)?$/);
+                      if (match) {
+                        const [, rawType, host, port, username, password] = match;
+                        const type = rawType.toLowerCase() === 'ssh' ? 'socks5' : rawType.toLowerCase();
+                        proxyConfig = { type, host, port, username: username || '', password: password || '' };
+                      }
+                      
+                      // 格式2: host:port:username:password
+                      if (!proxyConfig) {
+                        match = line.match(/^([a-zA-Z0-9\.\-]+):(\d+):([^:]+):(.+)$/);
+                        if (match) {
+                          const [, host, port, username, password] = match;
+                          proxyConfig = { type: 'socks5', host, port, username, password };
+                        }
+                      }
+                      
+                      // 格式3: username:password:host:port
+                      if (!proxyConfig) {
+                        match = line.match(/^([^:]+):([^:]+):([a-zA-Z0-9\.\-]+):(\d+)$/);
+                        if (match) {
+                          const [, username, password, host, port] = match;
+                          proxyConfig = { type: 'socks5', host, port, username, password };
+                        }
+                      }
+                      
+                      if (!proxyConfig) {
+                        console.warn(`[批量导入] 跳过无效代理格式：${line}`);
+                        failedCount++;
                         continue;
                       }
-                      const [, type, host, port, username, password] = match;
-                      const result = await ipcRenderer.invoke('update-account-proxy', accounts[i].id, {
-                        type,
-                        host,
-                        port,
-                        username: username || '',
-                        password: password || '',
-                        enabled: true
-                      });
+                      
+                      proxyConfig.enabled = true;
+                      console.log(`[批量导入] 第${i + 1}个代理 → 账号 ${selectedAccountsList[i].name}:`, proxyConfig);
+                      
+                      const result = await ipcRenderer.invoke('update-account-proxy', selectedAccountsList[i].id, proxyConfig);
                       if (result && result.success) {
                         successCount++;
+                      } else {
+                        failedCount++;
                       }
                     }
                     
-                    setProxyImportDialog({ open: false, text: '' });
+                    setProxyImportDialog({ open: false, text: '', selectedAccounts: [] });
                     if (typeof onRefresh === 'function') {
                       onRefresh();
                     }
-                    alert(`✓ 成功导入 ${successCount} 个代理配置`);
+                    
+                    let message = `✓ Successfully imported ${successCount} proxy config(s)`;
+                    if (failedCount > 0) {
+                      message += `\n✗ Failed: ${failedCount}`;
+                    }
+                    alert(message);
                   } catch (err) {
-                    alert(`导入代理出错：${err.message}`);
+                    alert(`Import error: ${err.message}`);
                   }
                 }}
               >
-                导入
+                Import to Selected Accounts
               </button>
             </div>
           </div>

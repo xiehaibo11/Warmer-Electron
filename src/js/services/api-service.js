@@ -107,11 +107,11 @@ class ApiService {
         throw new Error(data.error || `HTTP ${response.status}`);
       }
       
-      console.log(`[ApiService] ✓ ${method} ${url} 成功`);
+      console.log(`[ApiService] ${method} ${url} 成功`);
       return data;
       
     } catch (error) {
-      console.error(`[ApiService] ✗ ${method} ${url} 失败:`, error);
+      console.error(`[ApiService] ${method} ${url} 失败:`, error);
       throw error;
     }
   }
@@ -168,7 +168,7 @@ class ApiService {
       });
     } catch (err) {
       // 日志上传失败不影响主流程
-      console.warn('[ApiService] ⚠️ 日志上传失败:', err.message);
+      console.warn('[ApiService] 日志上传失败:', err.message);
     }
   }
 

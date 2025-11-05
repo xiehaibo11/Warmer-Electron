@@ -1,0 +1,422 @@
+/**
+ * Campaign Report Dialog - 样式文件
+ * 支持亮色和暗黑主题
+ * 高度：700px
+ */
+
+/* 弹窗动画 */
+@keyframes dialogFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.campaign-report-dialog {
+  animation: dialogFadeIn 0.2s ease-out;
+}
+
+/* 统计卡片样式 */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--app-accent), var(--app-info));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.stat-card:hover::before {
+  opacity: 1;
+}
+
+/* 表格滚动条样式 */
+.campaign-report-table-container::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.campaign-report-table-container::-webkit-scrollbar-track {
+  background: var(--app-bg-secondary);
+  border-radius: 4px;
+}
+
+.campaign-report-table-container::-webkit-scrollbar-thumb {
+  background: var(--app-text-light);
+  border-radius: 4px;
+  transition: background 0.3s ease;
+}
+
+.campaign-report-table-container::-webkit-scrollbar-thumb:hover {
+  background: var(--app-text-secondary);
+}
+
+/* 状态徽章动画 */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.status-badge::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: left 0.5s ease;
+}
+
+.status-badge:hover::before {
+  left: 100%;
+}
+
+/* 按钮效果 */
+.campaign-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.campaign-btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.campaign-btn:active::before {
+  width: 300px;
+  height: 300px;
+}
+
+/* 实例徽章 */
+.instance-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);
+  }
+  50% {
+    box-shadow: 0 4px 8px rgba(76, 175, 80, 0.5);
+  }
+}
+
+/* Message Type 徽章 */
+.message-type-badge {
+  display: inline-block;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.message-type-badge:hover {
+  transform: scale(1.05);
+}
+
+/* 表格行悬停效果 */
+.campaign-table-row {
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.campaign-table-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 3px;
+  background: var(--app-accent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.campaign-table-row:hover::before {
+  opacity: 1;
+}
+
+/* 分页按钮样式 */
+.pagination-btn {
+  transition: all 0.2s ease;
+}
+
+.pagination-btn:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.pagination-btn:not(:disabled):active {
+  transform: translateY(0);
+}
+
+.pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* 导出按钮特效 */
+.export-btn {
+  background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+  box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
+  transition: all 0.3s ease;
+}
+
+.export-btn:hover {
+  box-shadow: 0 6px 20px rgba(0, 188, 212, 0.4);
+  transform: translateY(-2px);
+}
+
+.export-btn:active {
+  transform: translateY(0);
+}
+
+/* 暗黑模式适配 */
+body[data-theme='dark'] .stat-card {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+body[data-theme='dark'] .stat-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+body[data-theme='dark'] .status-badge-sent {
+  background: rgba(76, 175, 80, 0.15);
+  color: #66bb6a;
+  border-color: rgba(76, 175, 80, 0.3);
+}
+
+body[data-theme='dark'] .status-badge-invalid {
+  background: rgba(244, 67, 54, 0.15);
+  color: #ef5350;
+  border-color: rgba(244, 67, 54, 0.3);
+}
+
+body[data-theme='dark'] .instance-badge {
+  background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+  box-shadow: 0 2px 4px rgba(46, 125, 50, 0.4);
+}
+
+body[data-theme='dark'] .message-type-badge {
+  background: linear-gradient(135deg, #0097a7 0%, #006064 100%);
+}
+
+body[data-theme='dark'] .export-btn {
+  background: linear-gradient(135deg, #0097a7 0%, #006064 100%);
+  box-shadow: 0 4px 12px rgba(0, 151, 167, 0.4);
+}
+
+body[data-theme='dark'] .campaign-table-row:hover {
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* 弹窗背景遮罩 */
+.campaign-dialog-overlay {
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 响应式设计 */
+@media (max-width: 1400px) {
+  .stat-card {
+    padding: 12px;
+  }
+  
+  .stat-card .stat-value {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .campaign-report-dialog {
+    width: 95% !important;
+  }
+  
+  .stat-grid {
+    gap: 12px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+/* 打印样式 */
+@media print {
+  .campaign-dialog-overlay,
+  .campaign-btn,
+  .export-btn,
+  .pagination-btn {
+    display: none !important;
+  }
+  
+  .campaign-report-dialog {
+    box-shadow: none !important;
+    height: auto !important;
+  }
+  
+  .campaign-report-table-container {
+    overflow: visible !important;
+  }
+}
+
+/* 加载动画 */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.loading-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--app-surface) 0%,
+    var(--app-surface-hover) 50%,
+    var(--app-surface) 100%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* 工具提示 */
+[data-tooltip] {
+  position: relative;
+  cursor: help;
+}
+
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  padding: 6px 12px;
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  font-size: 12px;
+  border-radius: 4px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 10001;
+}
+
+[data-tooltip]:hover::after {
+  opacity: 1;
+}
+
+body[data-theme='dark'] [data-tooltip]::after {
+  background: rgba(255, 255, 255, 0.95);
+  color: #111;
+}
+
+/* 无障碍访问 */
+.campaign-btn:focus-visible,
+.pagination-btn:focus-visible,
+.export-btn:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
+/* 高对比度模式 */
+@media (prefers-contrast: high) {
+  .stat-card,
+  .status-badge,
+  .instance-badge,
+  .message-type-badge {
+    border-width: 2px;
+  }
+  
+  .campaign-table-row {
+    border-bottom-width: 2px;
+  }
+}
+
+/* 减少动画（用户偏好） */
+@media (prefers-reduced-motion: reduce) {
+  .stat-card::before,
+  .status-badge::before,
+  .campaign-btn::before,
+  .instance-badge,
+  .campaign-dialog-overlay,
+  .campaign-report-dialog {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 滚动条自定义（Firefox） */
+.campaign-report-table-container {
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-text-light) var(--app-bg-secondary);
+}
+
+/* 空状态样式 */
+.empty-state-icon {
+  font-size: 48px;
+  opacity: 0.3;
+  margin-bottom: 16px;
+}
+
+.empty-state-text {
+  font-size: 14px;
+  color: var(--app-text-secondary);
+}
+
+/* 加载状态 */
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--app-border);
+  border-top-color: var(--app-accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+

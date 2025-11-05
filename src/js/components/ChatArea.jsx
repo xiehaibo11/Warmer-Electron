@@ -23,6 +23,9 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
  
  // 事件监听器注册状态
  const eventListenersRegistered = useRef(new Set());
+ 
+ // 账号注册标记（避免重复注册到warmer/main.js/RendererAutomation）
+ const registeredAccounts = useRef(new Set());
 
   /**
    * 生成稳定的 partition 名称
@@ -48,7 +51,7 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
       try {
         const ses = webview.getWebContents().session;
         await ses.setProxy({ mode: 'direct' });
-        console.log(`✓ [${account.name}] 代理已禁用（直连模式）`);
+        console.log(` [${account.name}] 代理已禁用（直连模式）`);
         
         // 移除旧的认证监听器
         if (proxyLoginHandlers.current[accountId]) {
@@ -56,7 +59,7 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
           delete proxyLoginHandlers.current[accountId];
         }
       } catch (e) {
-        console.warn(`⚠️ [${account.name}] 清除代理失败:`, e);
+        console.warn(` [${account.name}] 清除代理失败:`, e);
       }
       return;
     }
@@ -82,7 +85,7 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
       };
       
       await ses.setProxy(proxyConfig);
-      console.log(`✓ [${account.name}] 代理已设置: ${proxyRules}`);
+      console.log(` [${account.name}] 代理已设置: ${proxyRules}`);
       console.log(`  配置详情:`, JSON.stringify(proxyConfig));
       
       // 移除旧的认证监听器（如果存在）
@@ -93,18 +96,18 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
       // 如果有认证信息，设置认证回调
       if (proxy.username && proxy.password) {
         const loginHandler = (details) => {
-          console.log(`🔐 [${account.name}] 代理请求认证`);
+          console.log(` [${account.name}] 代理请求认证`);
           details.callback(proxy.username, proxy.password);
         };
         
         // 保存监听器引用以便后续移除
         proxyLoginHandlers.current[accountId] = loginHandler;
         webview.addEventListener('login', loginHandler);
-        console.log(`✓ [${account.name}] 代理认证已配置`);
+        console.log(` [${account.name}] 代理认证已配置`);
       }
       
     } catch (e) {
-      console.error(`✗ [${account.name}] 设置代理失败:`, e);
+      console.error(` [${account.name}] 设置代理失败:`, e);
     }
   }, []);
 
@@ -124,7 +127,27 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
         // 元素挂载后立即初始化（移除延迟，避免错过早期事件）
         const account = accounts?.find(acc => acc.id === accountId);
         if (account && !initializedAccounts.has(accountId)) {
-          console.log(`🎯 [${account.name}] WebView 元素已挂载，账号ID: ${accountId}`);
+          console.log(` [${account.name}] WebView 元素已挂载，账号ID: ${accountId}`);
+          
+          // 立即注入账号ID（在 preload.js 执行之前）
+          // 使用 setWebContentsId 方法通过 WebView 的底层属性传递
+          try {
+            // 方法1：通过 executeJavaScript 尽早注入（可能失败但值得尝试）
+            element.executeJavaScript(`
+              console.log("[EARLY_INJECT] 尝试早期注入账号ID: ${accountId}");
+              if (window.waBridge && typeof window.waBridge.setAccountId === 'function') {
+                window.waBridge.setAccountId("${accountId}");
+                console.log("[EARLY_INJECT] 成功通过 waBridge 早期注入");
+              }
+              window.WA_ACCOUNT_ID = "${accountId}";
+            `).catch(e => {
+              // 早期注入可能失败（WebView未完全初始化），但没关系，dom-ready时会再次注入
+              console.log(`[EARLY_INJECT] 早期注入失败（正常）: ${e.message}`);
+            });
+          } catch (e) {
+            console.log(`[EARLY_INJECT] 早期注入异常（正常）: ${e.message}`);
+          }
+          
           initializeWebView(account);
         }
       }
@@ -152,22 +175,23 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
     // 当前仅保留加载、失败、控制台消息处理器
 
     const handleLoadFinish = async () => {
-      console.log(`✓ [${accountName}] WebView 加载完成`);
+      // 优化：减少重复日志（did-finish-load 会触发多次）
       
       const webview = webviewRefs.current[accountId]?.current;
       if (webview) {
-        // 🔥 确保账号ID已注入（兜底检查，dom-ready 时应该已注入）
+        // 确保账号ID已注入（兜底检查，dom-ready 时应该已注入）
         try {
           const currentId = await webview.executeJavaScript(`window.WA_ACCOUNT_ID`);
           if (!currentId || currentId === 'undefined') {
-            console.warn(`⚠️ [${accountName}] 账号ID未注入，立即兜底注入: ${accountId}`);
+            console.warn(` [${accountName}] 账号ID未注入，兜底注入: ${accountId}`);
             await webview.executeJavaScript(`window.WA_ACCOUNT_ID = "${accountId}";`);
-            console.log(`✓ [${accountName}] 账号ID兜底注入成功`);
-          } else {
-            console.log(`✓ [${accountName}] 账号ID已确认: ${currentId}`);
+          }
+          // 优化：只在首次确认时输出日志
+          if (!registeredAccounts.current.has(accountId)) {
+            console.log(` [${accountName}] 账号ID已确认: ${currentId || accountId}`);
           }
         } catch (e) {
-          console.error(`✗ [${accountName}] 账号ID检查/注入失败:`, e);
+          console.error(` [${accountName}] 账号ID检查失败:`, e);
         }
         
         // 应用代理设置（在加载内容前）
@@ -177,46 +201,52 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
           if (account.proxy && account.proxy.enabled) {
             // 验证代理配置完整性
             if (!account.proxy.host || !account.proxy.port) {
-              console.warn(`⚠️ [${accountName}] 代理配置不完整，使用直连模式`, account.proxy);
+              console.warn(` [${accountName}] 代理配置不完整，使用直连模式`, account.proxy);
               account.proxy.enabled = false;
             }
           }
           await setupProxyForWebView(webview, account);
         }
         
-        // 登录状态检测（首次）
-        if (window.AccountLoginCheck && typeof window.AccountLoginCheck.checkWebViewLogin === 'function') {
+        // 优化：只在首次注册时检测登录状态
+        if (!registeredAccounts.current.has(accountId) && window.AccountLoginCheck && typeof window.AccountLoginCheck.checkWebViewLogin === 'function') {
           try {
             const { status, detail } = await window.AccountLoginCheck.checkWebViewLogin(webview);
-            console.log(`🔐 [${accountName}] 登录状态: ${status}`, detail);
+            console.log(` [${accountName}] 登录状态: ${status}`);
             if (status === 'online' || status === 'offline') {
               ipcRenderer.invoke('update-account-status', accountId, status);
               try { window.RendererAutomation && window.RendererAutomation.setAccountStatus(accountId, status); } catch (_) {}
             }
           } catch (e) {
-            console.warn(`⚠️ [${accountName}] 登录状态检测失败:`, e);
+            console.warn(` [${accountName}] 登录状态检测失败:`, e);
           }
         }
         
-        if (warmerManager) {
-          console.log(`✓ [${accountName}] 注册到转发系统`);
-          warmerManager.registerWebview(accountId, webview);
-        }
-        
-        console.log(`✓ [${accountName}] 注册到 main.js 进程`);
-        ipcRenderer.send('register-webview', { 
-          accountId: accountId,
-          wcId: webview.getWebContentsId ? webview.getWebContentsId() : null
-        });
-        
-        // 新增：注册到 RendererAutomation 供 openChat 使用
-        if (window.RendererAutomation && typeof window.RendererAutomation.registerAccount === 'function') {
-          try {
-            window.RendererAutomation.registerAccount({ id: accountId, name: accountName, webview, isReady: true });
-            console.log(`✓ [${accountName}] 已注册到 RendererAutomation`);
-          } catch (e) {
-            console.warn(`⚠️ [${accountName}] 注册到 RendererAutomation 失败:`, e);
+        // 避免重复注册（did-finish-load 会触发多次）
+        if (!registeredAccounts.current.has(accountId)) {
+          console.log(` [${accountName}] 注册 WebView...`);
+          
+          if (warmerManager) {
+            warmerManager.registerWebview(accountId, webview);
           }
+          
+          ipcRenderer.send('register-webview', { 
+            accountId: accountId,
+            wcId: webview.getWebContentsId ? webview.getWebContentsId() : null
+          });
+          
+          // 新增：注册到 RendererAutomation 供 openChat 使用
+          if (window.RendererAutomation && typeof window.RendererAutomation.registerAccount === 'function') {
+            try {
+              window.RendererAutomation.registerAccount({ id: accountId, name: accountName, webview, isReady: true });
+            } catch (e) {
+              console.warn(` [${accountName}] RendererAutomation 注册失败:`, e);
+            }
+          }
+          
+          // 标记为已注册
+          registeredAccounts.current.add(accountId);
+          console.log(` [${accountName}] WebView 注册完成`);
         }
         
         updateAccountState(accountId, {
@@ -224,56 +254,59 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
           isScriptInjected: true
         });
 
-        if (window.AccountLoginCheck && typeof window.AccountLoginCheck.watchLoginStatus === 'function') {
+        // 优化：只在首次注册时启动状态监听，减少重复日志
+        if (!registeredAccounts.current.has(`${accountId}_watch`) && window.AccountLoginCheck && typeof window.AccountLoginCheck.watchLoginStatus === 'function') {
           try {
             const stopWatch = window.AccountLoginCheck.watchLoginStatus(webview, (status, detail) => {
-              console.log(`🔄 [${accountName}] 登录状态变化: ${status}`, detail);
+              // 优化：只在状态变化时输出日志
+              console.log(` [${accountName}] 状态: ${status}`);
               if (status === 'online' || status === 'offline') {
                 ipcRenderer.invoke('update-account-status', accountId, status);
                 try { window.RendererAutomation && window.RendererAutomation.setAccountStatus(accountId, status); } catch (_) {}
               }
             }, 5000);
+            registeredAccounts.current.add(`${accountId}_watch`);
           } catch (e) {
-            console.warn(`⚠️ [${accountName}] 登录状态监听失败:`, e);
+            console.warn(` [${accountName}] 状态监听失败:`, e);
           }
         }
       }
     };
 
-    // 🔥 立即注入账号ID的函数（在多个阶段调用）
+    // 立即注入账号ID的函数（在多个阶段调用）
     const injectAccountId = async () => {
       const webview = webviewRefs.current[accountId]?.current;
       if (!webview) return false;
       
       try {
-        // 🔥 通过 contextBridge 设置账号 ID（解决 contextIsolation 隔离问题）
+        // 通过 contextBridge 设置账号 ID（解决 contextIsolation 隔离问题）
         await webview.executeJavaScript(`
           // 方法1: 通过 waBridge 设置（推荐）
           if (window.waBridge && typeof window.waBridge.setAccountId === 'function') {
             window.waBridge.setAccountId("${accountId}");
-            console.log("[WEBVIEW] ✅ 通过 waBridge.setAccountId 设置账号ID: ${accountId}");
+            console.log("[WEBVIEW] 通过 waBridge.setAccountId 设置账号ID: ${accountId}");
           } else {
-            console.warn("[WEBVIEW] ⚠️ waBridge.setAccountId 不可用");
+            console.warn("[WEBVIEW] waBridge.setAccountId 不可用");
           }
           
           // 方法2: 设置到主上下文（备用，虽然隔离但也设置）
           window.WA_ACCOUNT_ID = "${accountId}";
           
           if (!window.__ACCOUNT_ID_INJECTED__) {
-            console.log("[WEBVIEW] ✅ 账号ID注入完成: ${accountId}");
+            console.log("[WEBVIEW] 账号ID注入完成: ${accountId}");
             window.__ACCOUNT_ID_INJECTED__ = true;
           }
         `);
         return true;
       } catch (e) {
-        console.warn(`⚠️ [${accountName}] 账号ID注入失败:`, e);
+        console.warn(` [${accountName}] 账号ID注入失败:`, e);
         return false;
       }
     };
     
-    // 🔥 新增：DOM就绪时立即注入账号ID（最早可靠时机）
+    // 新增：DOM就绪时立即注入账号ID（最早可靠时机）
     const handleDomReady = async () => {
-      console.log(`🔥 [${accountName}] WebView DOM 就绪，立即注入账号ID: ${accountId}`);
+      console.log(` [${accountName}] DOM 就绪`);
       await injectAccountId();
       
       // 等待一小段时间确保 preload.js 能够读取
@@ -283,12 +316,12 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
       await handleLoadFinish();
     };
     const handleStopLoading = async () => {
-      console.log(`✓ [${accountName}] WebView 停止加载`);
+      // 优化：减少日志输出
       await handleLoadFinish();
     };
 
     const handleLoadFail = (event) => {
-      console.error(`✗ [${accountName}] WebView 加载失败`);
+      console.error(` [${accountName}] WebView 加载失败`);
       console.error(`  错误码: ${event.errorCode}`);
       console.error(`  错误描述: ${event.errorDescription}`);
       console.error(`  URL: ${event.validatedURL}`);
@@ -304,7 +337,7 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
       };
       
       if (errorMessages[event.errorCode]) {
-        console.error(`  💡 ${errorMessages[event.errorCode]}`);
+        console.error(` ${errorMessages[event.errorCode]}`);
       }
       
       updateAccountState(accountId, {
@@ -343,7 +376,7 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
    
      // 创建事件处理器并注册
      const handlers = createEventHandlers(account.id, account.name);
-     webview.addEventListener('dom-ready', handlers.handleDomReady);  // 🔥 DOM就绪时注入ID
+     webview.addEventListener('dom-ready', handlers.handleDomReady);  // DOM就绪时注入ID
      webview.addEventListener('did-finish-load', handlers.handleLoadFinish);
      webview.addEventListener('did-stop-loading', handlers.handleStopLoading);
      webview.addEventListener('did-fail-load', handlers.handleLoadFail);
@@ -368,18 +401,22 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
       return;
     }
 
-    console.log(`🧹 [${account.name}] 清理 WebView (${account.id})`);
+    console.log(` [${account.name}] 清理 WebView (${account.id})`);
 
     const webview = webviewRefs.current[account.id]?.current;
     if (webview) {
       // 移除事件监听器（这里需要保存原始处理器引用，简化处理）
       // 实际项目中建议保存处理器引用以便正确移除
-      console.log(`✓ [${account.name}] 移除事件监听器`);
+      console.log(` [${account.name}] 移除事件监听器`);
     }
+
+    // 删除 WebView 引用
+    delete webviewRefs.current[account.id];
+    console.log(` [${account.name}] 已删除WebView引用`);
 
     // 注销 WebView
     if (warmerManager) {
-      console.log(`✓ [${account.name}] 注销转发系统`);
+      console.log(` [${account.name}] 注销转发系统`);
       warmerManager.unregisterWebview(account.id);
     }
 
@@ -389,6 +426,7 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
 
     // 清理状态
     eventListenersRegistered.current.delete(account.id);
+    registeredAccounts.current.delete(account.id);
     setInitializedAccounts(prev => {
       const newSet = new Set(prev);
       newSet.delete(account.id);
@@ -401,6 +439,8 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
       delete newStates[account.id];
       return newStates;
     });
+    
+    console.log(` [${account.name}] WebView 清理完成`);
   }, [warmerManager]);
 
   /**
@@ -409,11 +449,10 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
   useEffect(() => {
     if (!accounts || accounts.length === 0) return;
 
-    console.log(`📋 账号列表更新，当前账号数: ${accounts.length}`);
-
     // 为新账号初始化 WebView
     accounts.forEach(account => {
       if (!initializedAccounts.has(account.id)) {
+        console.log(` 初始化新账号: ${account.name}`);
         initializeWebView(account);
       }
     });
@@ -422,6 +461,7 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
     const currentAccountIds = new Set(accounts.map(acc => acc.id));
     Array.from(initializedAccounts).forEach(accountId => {
       if (!currentAccountIds.has(accountId)) {
+        console.log(` 清理已删除账号: ${accountId}`);
         const account = { id: accountId, name: 'deleted' };
         cleanupWebView(account);
       }
@@ -450,8 +490,7 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
    */
   useEffect(() => {
     return () => {
-      console.log(`🧹 ChatArea 组件卸载，清理所有 WebView`);
-      
+      // 组件卸载时静默清理，减少日志输出
       if (accounts) {
         accounts.forEach(account => {
           cleanupWebView(account);
@@ -465,26 +504,6 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
   }, [accounts, cleanupWebView]);
 
   /**
-   * 全局键盘事件处理
-   */
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      // F12 打开当前选中账号的开发者工具
-      if (event.key === 'F12' && selectedAccount) {
-        const webview = webviewRefs.current[selectedAccount.id]?.current;
-        if (webview) {
-          webview.openDevTools();
-        }
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [selectedAccount]);
-  
-  /**
    * 监听来自主进程的 WebView 执行请求（如头像检测）
    */
   useEffect(() => {
@@ -496,16 +515,16 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
         try {
           webview.executeJavaScript(code)
             .then(() => {
-              console.log(`✓ WebView ${accountId} 执行代码成功`);
+              console.log(` WebView ${accountId} 执行代码成功`);
             })
             .catch((err) => {
-              console.error(`✗ WebView ${accountId} 执行代码失败:`, err);
+              console.error(` WebView ${accountId} 执行代码失败:`, err);
             });
         } catch (error) {
-          console.error(`✗ WebView ${accountId} executeJavaScript 调用失败:`, error);
+          console.error(` WebView ${accountId} executeJavaScript 调用失败:`, error);
         }
       } else {
-        console.warn(`⚠️ 未找到 WebView: ${accountId}`);
+        console.warn(` 未找到 WebView: ${accountId}`);
       }
     };
     
@@ -521,9 +540,9 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
     if (selectedAccount && window.RendererAutomation && typeof window.RendererAutomation.setActiveAccountId === 'function') {
       try {
         window.RendererAutomation.setActiveAccountId(selectedAccount.id);
-        console.log(`✓ 设置活动账号到 RendererAutomation: ${selectedAccount.name} (${selectedAccount.id})`);
+        console.log(` 设置活动账号到 RendererAutomation: ${selectedAccount.name} (${selectedAccount.id})`);
       } catch (e) {
-        console.warn('⚠️ 设置活动账号到 RendererAutomation 失败:', e);
+        console.warn(' 设置活动账号到 RendererAutomation 失败:', e);
       }
     }
   }, [selectedAccount]);
@@ -533,6 +552,7 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
   
   return (
     <div className={containerClass}>
+      
       {/* WebView 容器 */}
       <div className="chat-webviews-container">
         {/* 为所有账号创建常驻 WebView */}
@@ -555,7 +575,7 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
            position: 'absolute',
            top: 0,
            left: 0,
-           zIndex: (selectedAccount ? selectedAccount.id === account.id : index === 0) ? 10 : 1,
+           zIndex: (selectedAccount ? selectedAccount.id === account.id : index === 0) ? 2 : 1,
            visibility: (selectedAccount ? selectedAccount.id === account.id : index === 0) ? 'visible' : 'hidden'
          }}
          onContextMenu={(e) => {
@@ -572,10 +592,8 @@ function ChatArea({ selectedAccount, accounts, warmerManager, isExpanded }) {
        {!selectedAccount && null}
 
       {/* 选中账号时的调试信息（已移除调试浮层） */}
-      {/* 保持空，避免语法错误 */}
-      {selectedAccount && null}
       </div>
-    </div>
+   </div>
   );
 }
 

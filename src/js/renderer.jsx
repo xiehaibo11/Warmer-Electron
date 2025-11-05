@@ -144,7 +144,7 @@ root.render(<Renderer />);
     };
 
     // 被注入到 WebView 的脚本（字符串），必须返回 JSON
-    return `(() => {
+    return `(async () => {
       const logs = [];
       const result = { ok: false, method: null, error: null, logs };
       const target = ${JSON.stringify(payload.target)};

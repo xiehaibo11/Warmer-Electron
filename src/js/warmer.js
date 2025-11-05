@@ -191,7 +191,7 @@ class WarmerManager {
       // 保存到主进程
       if (this.ipcRenderer) {
         await this.ipcRenderer.invoke('save-warmer-progress', progressData);
-        console.log('✓ 进度已保存');
+        console.log(' 进度已保存');
       }
 
       return { success: true };
@@ -239,7 +239,7 @@ class WarmerManager {
           });
         }
 
-        console.log('✓ 进度已加载', {
+        console.log(' 进度已加载', {
           msgIndex: this.msgIndex,
           currentRoundIndex: this.currentRoundIndex,
           currentTargetIndex: this.currentTargetIndex,
@@ -248,7 +248,7 @@ class WarmerManager {
 
         return { success: true, data: progressData };
       } else {
-        console.log('ℹ 没有找到保存的进度，从头开始');
+        console.log(' 没有找到保存的进度，从头开始');
         this.msgIndex = 0;
         this.currentRoundIndex = 0;
         this.currentTargetIndex = 0;
@@ -270,7 +270,7 @@ class WarmerManager {
     try {
       if (this.ipcRenderer) {
         await this.ipcRenderer.invoke('clear-warmer-progress');
-        console.log('✓ 进度已清除');
+        console.log(' 进度已清除');
       }
       
       this.msgIndex = 0;
@@ -292,7 +292,7 @@ class WarmerManager {
     this.validAccounts = this.accounts.filter(account => {
       // 排除封禁账号
       if (account.status === 'banned') {
-        console.log(`⚠️ 跳过封禁账号: ${account.name || account.id}`);
+        console.log(` 跳过封禁账号: ${account.name || account.id}`);
         return false;
       }
       const onlineAndHasWebview = account.status === 'online' && this.webviewMap.has(account.id);
@@ -307,7 +307,7 @@ class WarmerManager {
     
     // 如果没有有效账号，给出提示
     if (this.validAccounts.length === 0 && this.accounts.length > 0) {
-      console.warn('⚠️ 没有可用的账号：');
+      console.warn(' 没有可用的账号：');
       console.warn('   - 请确保至少有一个账号已登录');
       console.warn('   - 请在左侧选中账号，等待 WhatsApp Web 加载完成');
     }
@@ -324,7 +324,7 @@ class WarmerManager {
     try {
       this.monitorAccountStatus(accountId, webview);
     } catch (e) {
-      console.warn(`⚠️ 启动账号 ${accountId} 状态监控失败:`, e);
+      console.warn(` 启动账号 ${accountId} 状态监控失败:`, e);
     }
   }
 
@@ -344,38 +344,52 @@ class WarmerManager {
   }
 
   /**
-   * 加载消息模板
+   * 加载消息模板 - 只加载 Warmer 类型的模板
    */
   loadMessageTemplates() {
-    // 优先使用设置中选择的模板
     this.messageTemplates = [];
     this.templateLines = [];
+    this.selectedTemplate = null;
     const idx = (this.settings && typeof this.settings.selectedTemplateIndex === 'number')
       ? this.settings.selectedTemplateIndex
       : null;
-    const templates = (this.settings && Array.isArray(this.settings.templates))
+    
+    const allTemplates = (this.settings && Array.isArray(this.settings.templates))
       ? this.settings.templates
       : [];
+    const templates = allTemplates.filter(tpl => 
+      !tpl.type || tpl.type === 'warmer'
+    );
 
     if (idx != null && templates[idx]) {
       const template = templates[idx];
-      let raw;
       
-      // 支持新的对象格式和旧的字符串格式
       if (typeof template === 'object' && template.message) {
-        raw = String(template.message);
-        console.log(`✓ 加载模板: ${template.name || `Template ${idx + 1}`}`);
+        this.selectedTemplate = template;
+        console.log(` 加载 Warmer 模板: ${template.name || `Template ${idx + 1}`}`);
+        console.log(`   类型: ${template.messageType || 'Text'}`);
+        if (template.mediaUrl) console.log(`   包含媒体: 是`);
+        if (template.buttonItems && template.buttonItems.length > 0) {
+          console.log(`   按钮数量: ${template.buttonItems.length}`);
+        }
+        
+        const raw = String(template.message);
+        const lines = raw
+          .split(/\r?\n/)
+          .map(s => s.trim())
+          .filter(s => s.length > 0);
+        this.templateLines = lines;
       } else {
-        raw = String(template);
-        console.log(`✓ 加载模板: Template ${idx + 1}`);
+        const raw = String(template);
+        const lines = raw
+          .split(/\r?\n/)
+          .map(s => s.trim())
+          .filter(s => s.length > 0);
+        this.templateLines = lines;
+        console.log(` 加载 Warmer 模板: Template ${idx + 1}`);
       }
       
-      const lines = raw
-        .split(/\r?\n/)
-        .map(s => s.trim())
-        .filter(s => s.length > 0);
-      this.templateLines = lines;
-      console.log(`✓ 已加载所选模板，共 ${lines.length} 行`);
+      console.log(` 模板消息行数: ${this.templateLines.length}`);
     }
 
     // 如果没有可用模板，使用内置示例消息
@@ -412,7 +426,7 @@ class WarmerManager {
         'Catch you later!',
         'Alright, bye!'
       ];
-      console.log(`ℹ 未选择模板或模板为空，使用默认示例消息 ${this.messageTemplates.length} 条`);
+      console.log(` 未选择模板或模板为空，使用默认示例消息 ${this.messageTemplates.length} 条`);
     }
   }
 
@@ -438,7 +452,22 @@ class WarmerManager {
    * 获取下一条消息（按顺序，不随机）
    */
   getNextMessage() {
-    // 优先使用模板行，其次使用通用示例消息；都为空则返回占位
+    if (this.selectedTemplate && typeof this.selectedTemplate === 'object') {
+      const pool = (this.templateLines && this.templateLines.length > 0)
+        ? this.templateLines
+        : this.messageTemplates;
+      if (!pool || pool.length === 0) {
+        return this.selectedTemplate;
+      }
+      const message = pool[this.msgIndex % pool.length];
+      this.msgIndex = (this.msgIndex + 1) % pool.length;
+      
+      return {
+        ...this.selectedTemplate,
+        message: message
+      };
+    }
+    
     const pool = (this.templateLines && this.templateLines.length > 0)
       ? this.templateLines
       : this.messageTemplates;
@@ -483,7 +512,7 @@ class WarmerManager {
 
     const parts = String(normalized).split('-').map(s => s.trim());
     if (parts.length !== 2) {
-      console.warn(`⚠️ 运行时段格式异常: ${d}`);
+      console.warn(` 运行时段格式异常: ${d}`);
       return true; // 失败时放行，避免误停
     }
 
@@ -499,7 +528,7 @@ class WarmerManager {
     const startMinutes = parseMinutes(startStr);
     const endMinutes = parseMinutes(endStr);
     if (startMinutes == null || endMinutes == null) {
-      console.warn(`⚠️ 运行时段解析失败: ${d}`);
+      console.warn(` 运行时段解析失败: ${d}`);
       return true; // 失败时放行
     }
 
@@ -685,6 +714,54 @@ class WarmerManager {
    * 采用注入脚本直接在 WebView 中输入并发送消息
    * TypingType removed, unified fallback used
    */
+  async sendTemplateMessage(webview, template) {
+    try {
+      const messageType = template.messageType || 'Text';
+      const text = template.message || '';
+
+      console.log(`  模板类型: ${messageType}`);
+      if (template.mediaUrl) console.log(`  媒体URL: ${template.mediaUrl.substring(0, 50)}...`);
+      if (template.buttonItems && template.buttonItems.length > 0) {
+        console.log(`  按钮数量: ${template.buttonItems.length}`);
+      }
+
+      // 构建发送数据
+      const sendData = {
+        type: messageType,
+        text: text
+      };
+
+      // 添加媒体相关字段
+      if (template.mediaUrl) {
+        sendData.mediaUrl = template.mediaUrl;
+        sendData.mediaFileName = template.mediaFileName || 'media.png';
+        sendData.mediaCaption = template.mediaCaption || text;
+      }
+
+      // 添加按钮相关字段（虽然 WhatsApp Web 普通用户无法发送真正的按钮消息）
+      if (template.buttonItems && template.buttonItems.length > 0) {
+        sendData.buttons = template.buttonItems;
+      }
+
+      // 发送消息到 preload.js
+      return new Promise((resolve) => {
+        webview.send('wa-send-advanced', sendData);
+        
+        // 等待发送完成（根据消息类型设置不同的超时时间）
+        const timeout = messageType.includes('Media') ? 5000 : 2000;
+        
+        setTimeout(() => {
+          console.log(`  ✅ ${messageType} 消息已发送到 WebView`);
+          resolve({ success: true });
+        }, timeout);
+      });
+
+    } catch (error) {
+      console.error('发送模板消息失败:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
   async typeAndSendViaInjection(webview, message, deadlineEpochMs = null) {
     try {
       const result = await webview.executeJavaScript(
@@ -891,12 +968,11 @@ class WarmerManager {
 
   async sendMessage(senderAccount, receiverAccount, message) {
     try {
-      // 确保自动化层的活动账号与当前发送方一致（影响 openChat 队列与节流）
       try {
         if (window.RendererAutomation && typeof window.RendererAutomation.setActiveAccountId === 'function') {
           window.RendererAutomation.setActiveAccountId(senderAccount.id);
         }
-      } catch (_) { /* 忽略 */ }
+      } catch (_) {}
 
       const webview = this.webviewMap.get(senderAccount.id);
       
@@ -904,6 +980,10 @@ class WarmerManager {
         console.error(`未找到账号 ${senderAccount.name} 的 WebView`);
         return { success: false, error: 'webview_not_found' };
       }
+      
+      const isTemplate = typeof message === 'object' && message !== null && message.messageType;
+      const messageText = isTemplate ? (message.message || 'Hello') : message;
+      const messageType = isTemplate ? message.messageType : 'Text';
 
       // 目标联系人：优先使用手机号，其次使用名称作为搜索/回退依据
       const rawPhone = receiverAccount && receiverAccount.phone;
@@ -913,26 +993,26 @@ class WarmerManager {
       if (normalized && normalized.length >= 6) {
         // 使用 WhatsApp Web 的 send?phone= 直接导航到联系人
         const targetUrl = `https://web.whatsapp.com/send?phone=${normalized}`;
-        console.log(`🔗 [${senderAccount.name}] 打开联系人: ${targetUrl}`);
+ console.log(` [${senderAccount.name}] 打开联系人: ${targetUrl}`);
         try {
           webview.loadURL(targetUrl);
         } catch (e) {
-          console.error(`✗ [${senderAccount.name}] 导航到联系人失败:`, e);
+          console.error(` [${senderAccount.name}] 导航到联系人失败:`, e);
         }
       } else {
-        console.warn(`⚠️ [${senderAccount.name}] 对方账号缺少有效手机号，尝试通过名称打开: ${targetName || '(未提供名称)'}`);
+        console.warn(` [${senderAccount.name}] 对方账号缺少有效手机号，尝试通过名称打开: ${targetName || '(未提供名称)'}`);
         // 无手机号时直接走 RendererAutomation.openChat 回退流程（名称或其它标识）
         if (window.RendererAutomation && typeof window.RendererAutomation.openChat === 'function') {
           try {
             const r = await window.RendererAutomation.openChat(targetName || (receiverAccount && receiverAccount.id) || '', { accountId: senderAccount.id, timeoutMs: 20000, maxRetries: 5 });
             if (!(r && r.ok)) {
-              console.warn(`⚠️ [${senderAccount.name}] 通过名称打开联系人失败: ${r && r.error}`);
+              console.warn(` [${senderAccount.name}] 通过名称打开联系人失败: ${r && r.error}`);
             }
           } catch (e) {
-            console.warn(`⚠️ [${senderAccount.name}] 名称打开联系人异常: ${e && e.message}`);
+            console.warn(` [${senderAccount.name}] 名称打开联系人异常: ${e && e.message}`);
           }
         } else {
-          console.error(`✗ [${senderAccount.name}] 缺少 RendererAutomation.openChat，且无有效手机号`);
+          console.error(` [${senderAccount.name}] 缺少 RendererAutomation.openChat，且无有效手机号`);
           return { success: false, error: 'receiver_phone_missing' };
         }
       }
@@ -965,14 +1045,14 @@ class WarmerManager {
           await new Promise(resolve => setTimeout(resolve, 300));
         }
         if (!urlReady) {
-          console.warn(`⚠️ [${senderAccount.name}] 联系人 URL 尚未就绪，稍后重试`);
+          console.warn(` [${senderAccount.name}] 联系人 URL 尚未就绪，稍后重试`);
           // 备用方案：调用 RendererAutomation.openChat 尝试通过聊天列表/搜索打开联系人
           if (window.RendererAutomation && typeof window.RendererAutomation.openChat === 'function') {
             console.log(`↪ [${senderAccount.name}] 尝试备用打开联系人流程 openChat(${normalized})`);
             try {
               const r = await window.RendererAutomation.openChat(normalized, { accountId: senderAccount.id, timeoutMs: 20000, maxRetries: 5 });
               if (r && r.ok) {
-                console.log(`✓ [${senderAccount.name}] 备用打开联系人成功 via ${r.method || 'unknown'}`);
+                console.log(` [${senderAccount.name}] 备用打开联系人成功 via ${r.method || 'unknown'}`);
                 // 回退成功后，短轮询确认主区域输入框（作为 chatReady）
                 let checkReady = false;
                 for (let j = 0; j < 10; j++) {
@@ -987,10 +1067,10 @@ class WarmerManager {
                   chatReady = true;
                 }
               } else {
-                console.warn(`⚠️ [${senderAccount.name}] 备用打开联系人失败: ${r && r.error}`);
+                console.warn(` [${senderAccount.name}] 备用打开联系人失败: ${r && r.error}`);
               }
             } catch (e) {
-              console.warn(`⚠️ [${senderAccount.name}] 备用打开联系人异常: ${e && e.message}`);
+              console.warn(` [${senderAccount.name}] 备用打开联系人异常: ${e && e.message}`);
             }
           }
         }
@@ -1024,26 +1104,32 @@ class WarmerManager {
           chatReady = false;
         }
         if (chatReady) {
-          console.log(`✓ [${senderAccount.name}] 联系人页面已就绪`);
+          console.log(` [${senderAccount.name}] 联系人页面已就绪`);
           break;
         }
         await new Promise(resolve => setTimeout(resolve, 500));
       }
       if (!chatReady) {
-        console.warn(`⚠️ [${senderAccount.name}] 联系人页面未在预期时间内就绪，继续尝试发送`);
+        console.warn(` [${senderAccount.name}] 联系人页面未在预期时间内就绪，继续尝试发送`);
       }
 
-      // TypingType removed, unified fallback used: 直接使用注入式发送
-      // 严格时段守卫：在真正发送前再次检查（秒级，结束时间排除）
       if (!this.isWithinDurationStrict()) {
-        console.log('⛔ 已超出运行时段，取消本次发送');
+        console.log(' 已超出运行时段，取消本次发送');
         return { success: false, error: 'outside_duration' };
       }
-      // 当“按时段自动启停”关闭时，不传递截止时间到注入脚本（禁用二次时段守卫）
-      const deadlineMs = (this.settings && this.settings.autoScheduleEnabled) ? this.getWindowEndEpochMs() : null;
-      const injRes = await this.typeAndSendViaInjection(webview, message, deadlineMs);
+      
+      let injRes;
+      if (isTemplate && messageType !== 'Text') {
+        console.log(` [${senderAccount.name}] 发送模板消息类型: ${messageType}`);
+        injRes = await this.sendTemplateMessage(webview, message);
+      } else {
+        const deadlineMs = (this.settings && this.settings.autoScheduleEnabled) ? this.getWindowEndEpochMs() : null;
+        injRes = await this.typeAndSendViaInjection(webview, messageText, deadlineMs);
+      }
+      
       if (injRes && injRes.success) {
-        console.log(`✓ [${senderAccount.name}] -> [${receiverAccount.name}]: ${message}`);
+        const displayMsg = isTemplate ? `[${messageType}] ${messageText}` : messageText;
+        console.log(` [${senderAccount.name}] -> [${receiverAccount.name}]: ${displayMsg}`);
         // 更新统计
         const senderStats = this.stats.get(senderAccount.id);
         if (senderStats) { senderStats.sent++; senderStats.lastMessageTime = new Date(); }
@@ -1071,12 +1157,12 @@ class WarmerManager {
           receiverId: receiverAccount.id,
           senderName: senderAccount.name,
           receiverName: receiverAccount.name,
-          message
+          message: displayMsg // 使用格式化后的文本，而不是完整的模板对象
         });
 
         return { success: true };
       } else {
-        console.warn(`⚠️ [${senderAccount.name}] final send failed: ${injRes && injRes.error}`);
+        console.warn(` [${senderAccount.name}] final send failed: ${injRes && injRes.error}`);
         return { success: false, error: injRes && injRes.error };
       }
     } catch (error) {
@@ -1119,7 +1205,7 @@ class WarmerManager {
 
     // 检查是否有有效账号
     if (this.validAccounts.length === 0) {
-      console.log('⚠ 没有有效账号，暂停养号');
+      console.log(' 没有有效账号，暂停养号');
       this.nextActionAt = Date.now() + 30000;
       setTimeout(() => this.performWarmingRound(opts), 30000); // 30 秒后重试
       return;
@@ -1146,11 +1232,16 @@ class WarmerManager {
       // 仅一个账号，自聊模式（与原逻辑保持一致）
       const self = this.validAccounts[r];
       const msg = this.getNextMessage();
-      console.log(`\n📤 [自聊] ${self.name} -> ${self.name}`);
-      console.log(`💬 消息: "${msg}"`);
+      console.log(`\n [自聊] ${self.name} -> ${self.name}`);
+      
+      // 格式化消息显示
+      const msgDisplay = typeof msg === 'object' && msg !== null && msg.messageType
+        ? `[${msg.messageType}] ${msg.message || ''}`
+        : msg;
+      console.log(` 消息: "${msgDisplay}"`);
       const res = await this.sendMessage(self, self, msg);
       if (!(res && res.success)) {
-        console.warn('⚠️ 自聊发送未确认成功，3 秒后重试');
+        console.warn(' 自聊发送未确认成功，3 秒后重试');
         this.nextActionAt = Date.now() + 3000;
         await new Promise(resolve => { this.intervalTimer = setTimeout(resolve, 3000); });
         if (!this.isRunning) return;
@@ -1170,7 +1261,7 @@ class WarmerManager {
 
     // 如果当前轮的所有对方都完成，则切换到下一轮
     if (this.currentTargetIndex >= others.length) {
-      console.log(`✓ 轮次完成：主账号 ${this.validAccounts[r].name}`);
+      console.log(` 轮次完成：主账号 ${this.validAccounts[r].name}`);
       this.currentTargetIndex = 0;
       this.currentRoundIndex = (this.currentRoundIndex + 1) % n;
       await this.saveProgress();
@@ -1189,7 +1280,7 @@ class WarmerManager {
     if (!mainAcc || !otherAcc || mainAcc.status !== 'online' || otherAcc.status !== 'online') {
       const ma = mainAcc ? `${mainAcc.name}(${mainAcc.status})` : 'null';
       const oa = otherAcc ? `${otherAcc.name}(${otherAcc.status})` : 'null';
-      console.warn(`⛔ 跳过封号/异常账号配对: ${ma} <-> ${oa}`);
+      console.warn(` 跳过封号/异常账号配对: ${ma} <-> ${oa}`);
       this.currentTargetIndex += 1;
       await this.saveProgress();
       setTimeout(() => { this.performWarmingRound({ replyStage: false }); }, 0);
@@ -1201,11 +1292,16 @@ class WarmerManager {
     if (!inReplyStage) {
       // 第一步：主→对
       const message1 = this.getNextMessage();
-      console.log(`\n📤 [轮${r+1}/${n}] ${mainAcc.name} -> ${otherAcc.name}`);
-      console.log(`💬 消息: "${message1}"`);
+      console.log(`\n [轮${r+1}/${n}] ${mainAcc.name} -> ${otherAcc.name}`);
+      
+      // 格式化消息显示
+      const messageDisplay = typeof message1 === 'object' && message1 !== null && message1.messageType
+        ? `[${message1.messageType}] ${message1.message || ''}`
+        : message1;
+      console.log(` 消息: "${messageDisplay}"`);
       const sendRes1 = await this.sendMessage(mainAcc, otherAcc, message1);
       if (!(sendRes1 && sendRes1.success)) {
-        console.warn('⚠️ 发送未确认成功，3 秒后重试当前目标的第一步');
+        console.warn(' 发送未确认成功，3 秒后重试当前目标的第一步');
         this.nextActionAt = Date.now() + 3000;
         await new Promise(resolve => { this.intervalTimer = setTimeout(resolve, 3000); });
         if (!this.isRunning) return;
@@ -1226,11 +1322,16 @@ class WarmerManager {
     } else {
       // 第二步：对→主
       const replyMsg = this.getAutoReplyMessage(otherAcc, mainAcc, null);
-      console.log(`\n📤 回复 ${otherAcc.name} -> ${mainAcc.name}`);
-      console.log(`💬 回复消息: "${replyMsg}"`);
+      console.log(`\n 回复 ${otherAcc.name} -> ${mainAcc.name}`);
+      
+      // 格式化回复消息显示
+      const replyDisplay = typeof replyMsg === 'object' && replyMsg !== null && replyMsg.messageType
+        ? `[${replyMsg.messageType}] ${replyMsg.message || ''}`
+        : replyMsg;
+      console.log(` 回复消息: "${replyDisplay}"`);
       const sendRes2 = await this.sendMessage(otherAcc, mainAcc, replyMsg);
       if (!(sendRes2 && sendRes2.success)) {
-        console.warn('⚠️ 回复发送未确认成功，3 秒后重试当前目标的第二步');
+        console.warn(' 回复发送未确认成功，3 秒后重试当前目标的第二步');
         this.nextActionAt = Date.now() + 3000;
         await new Promise(resolve => { this.intervalTimer = setTimeout(resolve, 3000); });
         if (!this.isRunning) return;
@@ -1259,22 +1360,22 @@ class WarmerManager {
    */
   async start() {
     if (this.isRunning) {
-      console.warn('⚠ 养号已在运行中');
+      console.warn(' 养号已在运行中');
       return;
     }
 
-    console.log('\n🚀 ========== 开始养号 ==========');
-    console.log(`⏰ 开始时间: ${new Date().toLocaleString('zh-CN')}`);
-    console.log(`📋 账号总数: ${this.accounts.length}`);
-    console.log(`✓ 有效账号: ${this.validAccounts.length}`);
-    console.log(`💬 消息模板: ${this.messageTemplates.length} 条`);
-    console.log(`⚙️ 间隔范围: ${this.settings.minInterval}-${this.settings.maxInterval} 秒`);
-    console.log(`⏱️ 运行时段: ${this.settings.duration}`);
+    console.log('\n ========== 开始养号 ==========');
+    console.log(` 开始时间: ${new Date().toLocaleString('zh-CN')}`);
+    console.log(` 账号总数: ${this.accounts.length}`);
+    console.log(` 有效账号: ${this.validAccounts.length}`);
+    console.log(` 消息模板: ${this.messageTemplates.length} 条`);
+    console.log(` 间隔范围: ${this.settings.minInterval}-${this.settings.maxInterval} 秒`);
+    console.log(`⏱ 运行时段: ${this.settings.duration}`);
     // 统一模板模式，不再统计旧配对数量
     
     // 如果有保存的进度，显示恢复信息
     if (this.msgIndex > 0 || this.currentRoundIndex > 0 || this.currentTargetIndex > 0) {
-      console.log(`\n🔄 恢复上次进度:`);
+      console.log(`\n 恢复上次进度:`);
       console.log(`   消息索引: ${this.msgIndex}`);
       console.log(`   主动方索引: ${this.currentRoundIndex}`);
       console.log(`   当前目标索引: ${this.currentTargetIndex}`);
@@ -1302,7 +1403,7 @@ class WarmerManager {
         this.monitorAccountStatus(accountId, webview);
       }
     } catch (e) {
-      console.warn('⚠️ 启动全局账号状态监控失败:', e);
+      console.warn(' 启动全局账号状态监控失败:', e);
     }
     
     // 运行：统一模板模式的按轮往返调度
@@ -1321,11 +1422,11 @@ class WarmerManager {
   async stop(options = {}) {
     const { forceCloseReport = false } = options || {};
     if (!this.isRunning) {
-      console.warn('⚠ 养号未在运行');
+      console.warn(' 养号未在运行');
       return;
     }
 
-    console.log('\n🛑 ========== 停止养号 ==========');
+    console.log('\n ========== 停止养号 ==========');
     this.isRunning = false;
     this.endTime = new Date();
     
@@ -1353,9 +1454,9 @@ class WarmerManager {
     // 生成报告
     const report = this.generateReport();
     
-    console.log(`⏰ 结束时间: ${this.endTime.toLocaleString('zh-CN')}`);
-    console.log(`⏱️ 运行时长: ${Math.round(report.duration)} 分钟`);
-    console.log(`📊 总消息数: ${report.accounts.reduce((sum, acc) => sum + acc.sent, 0)} 条`);
+    console.log(` 结束时间: ${this.endTime.toLocaleString('zh-CN')}`);
+    console.log(`⏱ 运行时长: ${Math.round(report.duration)} 分钟`);
+    console.log(` 总消息数: ${report.accounts.reduce((sum, acc) => sum + acc.sent, 0)} 条`);
     console.log('================================\n');
 
     // 普通模式或时长模式停止时关闭“实时互聊报告”；自动启停模式保持原状
